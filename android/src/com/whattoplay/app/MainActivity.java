@@ -62,9 +62,11 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);          // 网页靠 localStorage 存打法
         s.setAllowFileAccess(true);
         s.setAllowContentAccess(true);
-        s.setSupportZoom(true);
+        // 关掉双指缩放，和原版 App 的表现一致；看大图时网页自己有点按放大
+        s.setSupportZoom(false);
         s.setBuiltInZoomControls(false);
         s.setDisplayZoomControls(false);
+        s.setUseWideViewPort(false);
         s.setTextZoom(100);
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setCacheMode(WebSettings.LOAD_NO_CACHE);
