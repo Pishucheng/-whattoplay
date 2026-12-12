@@ -1,4 +1,4 @@
-# 这把玩什么（whattoplay）
+# 这把玩什么阵容（whattoplay）
 
 一个离线的「对局禁选查询」小工具：先选出这一局被禁掉的两个阵营，再列出还能玩的打法，并附上每套打法的配图。
 
@@ -10,7 +10,7 @@
 
 安卓端有两个版本，功能一样，底层不同：
 
-| | 原生版 v2.2 | WebView 版 v1.3 |
+| | 原生版 v2.3 | WebView 版 v1.4 |
 |---|---|---|
 | 界面 | Java + 原生控件（和原版 App 同一套技术） | 网页装在 WebView 里 |
 | 体积 | 1.8MB | 3.4MB |
@@ -21,11 +21,11 @@
 
 ## 下载安装（安卓）
 
-**推荐装原生版** [`whattoplay-v2.2.apk`](./whattoplay-v2.2.apk)（约 1.8MB）。
+**推荐装原生版** [`whattoplay-v2.3.apk`](./whattoplay-v2.3.apk)（约 1.8MB）。
 
 1. 把 APK 传到安卓手机（微信文件传输助手、数据线、网盘都行）
 2. 点开安装，系统提示「未知来源」时允许一次
-3. 桌面出现「这把玩什么」图标即可使用
+3. 桌面出现「这把玩什么阵容」图标即可使用（图标下名字过长时系统会截断显示，不影响使用）
 
 要求 Android 5.0（API 21）及以上。**只支持安卓，iPhone 装不了**，苹果手机请用下面的网页版。
 
@@ -35,9 +35,11 @@
 
 | 版本 | 文件 | 说明 |
 |---|---|---|
-| **v2.2** | [whattoplay-v2.2.apk](./whattoplay-v2.2.apk) | 看大图支持双指捏合缩放、放大后拖动、双击快速放大/还原 |
+| **v2.3** | [whattoplay-v2.3.apk](./whattoplay-v2.3.apk) | 改名「这把玩什么阵容」；功能与 v2.2 相同 |
+| v2.2 | [whattoplay-v2.2.apk](./whattoplay-v2.2.apk) | 看大图支持双指捏合缩放、放大后拖动、双击快速放大/还原 |
 | v2.1 | [whattoplay-v2.1.apk](./whattoplay-v2.1.apk) | 修两个 bug：点「看看能玩什么」闪退、「＋ 新增打法」按钮白底白字看不见 |
 | v2.0 | [whattoplay-v2.0-native.apk](./whattoplay-v2.0-native.apk) | 原生重写：无 WebView、无页面缩放，界面参数照老版（92dp 格子、22dp 圆角、底部面板）；**点结果闪退** |
+| v1.4 | [whattoplay-v1.4.apk](./whattoplay-v1.4.apk) | WebView 版改名「这把玩什么阵容」 |
 | v1.3 | [whattoplay-v1.3.apk](./whattoplay-v1.3.apk) | WebView 版：关闭双指缩放；选图、导入、导出均正常 |
 | v1.2 | [whattoplay-v1.2.apk](./whattoplay-v1.2.apk) | 修复「添加图片 / 导入备份」点不开文件选择；App 内可正常导出备份 |
 | v1.1 | [whattoplay-v1.1.apk](./whattoplay-v1.1.apk) | 改为沉浸式状态栏（透明、背景铺到顶端）；**选图点了没反应** |
@@ -83,7 +85,7 @@ https://aa068ae448eb2a44c.app.workbuddy.host/?sharecode=L6VPZFX7UQ
 ## 仓库结构
 
 ```
-whattoplay-v2.2.apk          原生版安装包（推荐）
+whattoplay-v2.3.apk          原生版安装包（推荐）
 native/                      原生版工程：Java + XML 布局，无 WebView
   src/com/whattoplay/app/    MainActivity / ManageActivity / ResultSheet /
                              StrategyEditDialog / ViewerActivity / FlowLayout
@@ -91,7 +93,7 @@ native/                      原生版工程：Java + XML 布局，无 WebView
   res/layout/                9 个布局文件，参数对齐原版 App
   res/drawable-nodpi/        9 张大图 + 9 张缩略图
   build.sh                   一条命令出包
-whattoplay-v1.3.apk          WebView 版安装包
+whattoplay-v1.4.apk          WebView 版安装包
 android/               原生工程（WebView 壳，把网页打包进 assets）
   AndroidManifest.xml   包名 com.whattoplay.app，版本 1.2，minSdk 21 / target 34
   src/                  MainActivity.java（唯一的 Java 文件）

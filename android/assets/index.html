@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>这把玩什么</title>
+<title>这把玩什么阵容</title>
 <meta name="theme-color" content="#FAF6F0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="这把玩什么">
+<meta name="apple-mobile-web-app-title" content="这把玩什么阵容">
 <meta name="format-detection" content="telephone=no">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Crect width='108' height='108' rx='24' fill='%23FAF6F0'/%3E%3Cpath d='M37 30h18a7 7 0 0 1 7 7v18a7 7 0 0 1-7 7H37a7 7 0 0 1-7-7V37a7 7 0 0 1 7-7z' fill='%23FFF6EC' stroke='%23E8965A' stroke-width='2'/%3E%3Cpath d='M53 46h18a7 7 0 0 1 7 7v18a7 7 0 0 1-7 7H53a7 7 0 0 1-7-7V53a7 7 0 0 1 7-7z' fill='%236C9BC5'/%3E%3Cpath d='M55.5 62l5 5 8.5-9.5' fill='none' stroke='%23FFF6EC' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <style>
@@ -382,7 +382,7 @@
   <main class="screen" id="viewMain">
     <div class="topbar">
       <div class="titles">
-        <h1>这把玩什么</h1>
+        <h1>这把玩什么阵容</h1>
         <div class="sub">选出本场被禁的两个阵营</div>
       </div>
       <button class="btn-manage press" id="btnManage" type="button">我的打法</button>
@@ -1340,7 +1340,7 @@
     try { file = new File([text], name, { type: "application/json" }); } catch (_) {}
     // 优先走系统分享面板：可以发给微信、隔空投送，或存到“文件”
     if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
-      navigator.share({ files: [file], title: "这把玩什么 · 打法备份" }).catch(() => {});
+      navigator.share({ files: [file], title: "这把玩什么阵容 · 打法备份" }).catch(() => {});
       toast("存到「文件」或发给自己，另一台手机导入即可");
       return;
     }

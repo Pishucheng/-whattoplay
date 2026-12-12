@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# 构建「这把玩什么」APK：一个 WebView 壳 + 内嵌离线网页
+# 构建「这把玩什么阵容」APK：一个 WebView 壳 + 内嵌离线网页
 # 依赖：JDK 17+、Android SDK（build-tools 34.0.0、platforms/android-34）
 set -e
 

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">这把玩什么</string>
+    <string name="app_name">这把玩什么阵容</string>
     <string name="subtitle">选出本场被禁的阵营</string>
     <string name="manage">我的打法</string>
     <string name="confirm">看看能玩什么</string>
