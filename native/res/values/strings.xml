@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">这把玩什么</string>
+    <string name="subtitle">选出本场被禁的阵营</string>
+    <string name="manage">我的打法</string>
+    <string name="confirm">看看能玩什么</string>
+    <string name="banned">本场被禁</string>
+    <string name="playable">这把可以玩</string>
+    <string name="blocked">这把不能玩</string>
+    <string name="reselect">重新选择</string>
+    <string name="empty_playable">这把没有可玩的阵容，随便玩玩吧</string>
+    <string name="back">‹ 返回</string>
+    <string name="add">＋ 新增打法</string>
+    <string name="export">导出备份</string>
+    <string name="import_backup">导入备份</string>
+    <string name="edit">编辑</string>
+    <string name="delete">删除</string>
+    <string name="cancel">取消</string>
+    <string name="save">保存</string>
+    <string name="dlg_add">新增打法</string>
+    <string name="dlg_edit">编辑打法</string>
+    <string name="hint_player">棋手名，如：小妲己</string>
+    <string name="hint_name">流派打法名，如：建木倒转</string>
+    <string name="req_label">不能禁用的阵营（可不选）</string>
+    <string name="img_label">配图（可不加）</string>
+    <string name="img_add">＋ 添加图片</string>
+    <string name="img_change">更换图片</string>
+    <string name="img_remove">移除</string>
+    <string name="no_req">无阵营限制，怎么禁都能玩</string>
+    <string name="tip_store">打法存在这台手机里，换手机请先导出、再导入</string>
+</resources>

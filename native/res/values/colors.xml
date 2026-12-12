@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="accent">#FFE8965A</color>
+    <color name="bg">#FFFAF6F0</color>
+    <color name="surface">#FFFFFFFF</color>
+    <color name="textPrimary">#FF33302B</color>
+    <color name="textSecondary">#FF8A8378</color>
+    <color name="inputBg">#FFF1ECE4</color>
+    <color name="disabledBg">#FFE5DFD6</color>
+    <color name="disabledText">#FFB4AC9F</color>
+    <color name="danger">#FFC4685F</color>
+    <color name="handle">#FFDAD2C6</color>
+    <color name="ring">#FF3A2D20</color>
+    <color name="onAccent">#FFFFFFFF</color>
+    <color name="chipText">#FF3A2D20</color>
+    <color name="scrim">#73000000</color>
+
+    <color name="f_action">#FFE8965A</color>
+</resources>
