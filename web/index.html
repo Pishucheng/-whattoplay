@@ -317,19 +317,21 @@
     opacity:0;transition:opacity .22s ease;
   }
   .overlay.is-open .viewer{opacity:1;}
-  .viewer-scroll{
-    position:absolute;inset:0;overflow:auto;-webkit-overflow-scrolling:touch;
-    display:flex;align-items:flex-start;justify-content:flex-start;box-sizing:border-box;
-    padding:calc(env(safe-area-inset-top) + 56px) 12px calc(env(safe-area-inset-bottom) + 46px);
-  }
-  .viewer-scroll img{
-    margin:auto;display:block;max-width:100%;max-height:100%;
-    border-radius:12px;background:#0d0c0b;
-    animation:pop .24s cubic-bezier(.2,.9,.3,1.04) both;
+  .viewer-stage{
+    position:absolute;
+    top:calc(env(safe-area-inset-top) + 56px);
+    left:12px;right:12px;
+    bottom:calc(env(safe-area-inset-bottom) + 46px);
+    overflow:hidden;touch-action:none;
     -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
   }
-  .viewer-scroll img.is-zoom{
-    max-width:none;max-height:none;width:auto;height:auto;margin:0;border-radius:0;
+  .viewer-stage img{
+    position:absolute;left:0;top:0;
+    max-width:none;max-height:none;display:block;
+    transform-origin:0 0;-webkit-transform-origin:0 0;
+    will-change:transform;pointer-events:none;
+    border-radius:12px;background:#0d0c0b;
+    -webkit-user-drag:none;
   }
   .viewer-cap{
     position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 6px);
@@ -477,7 +479,7 @@
 <div class="overlay" id="viewerWrap" hidden>
   <div class="backdrop" data-close="viewer"></div>
   <div class="viewer" role="dialog" aria-modal="true" aria-label="打法配图">
-    <div class="viewer-scroll" id="viewerScroll">
+    <div class="viewer-stage" id="viewerStage">
       <img id="viewerImg" alt="打法配图">
     </div>
     <div class="viewer-cap" id="viewerCap"></div>
@@ -675,35 +677,111 @@
   const viewerWrap = $("#viewerWrap");
   const viewerImg = $("#viewerImg");
   const viewerCap = $("#viewerCap");
-  const viewerScroll = $("#viewerScroll");
+  const viewerStage = $("#viewerStage");
   let viewerOpen = false;
 
-  function setZoom(on) {
-    viewerImg.classList.toggle("is-zoom", !!on);
-    viewerCap.textContent = (viewerCap.dataset.base || "") + (on ? " · 点图片还原" : " · 点图片放大");
-    if (on) { viewerScroll.scrollTop = 0; viewerScroll.scrollLeft = 0; }
+  /* 手势缩放状态：s 是绝对缩放，tx/ty 是图片左上角相对舞台的偏移 */
+  const V = { s: 1, tx: 0, ty: 0, base: 1, min: 1, max: 1, iw: 0, ih: 0, sw: 0, sh: 0 };
+  let pinch = null;
+  let drag = null;
+  let mouseDrag = null;
+  let lastTap = 0;
+  let tapMoved = false;
+  let tapTimer = 0;
+  let vTimer = 0;
+
+  const clampNum = (v, a, b) => Math.min(b, Math.max(a, v));
+
+  function vApply() {
+    viewerImg.style.transform =
+      "translate3d(" + V.tx + "px," + V.ty + "px,0) scale(" + V.s + ")";
+    viewerImg.style.borderRadius = V.s > V.base * 1.01 ? "0" : "12px";
+  }
+
+  function vClamp() {
+    const w = V.iw * V.s, h = V.ih * V.s;
+    V.tx = w <= V.sw ? (V.sw - w) / 2 : clampNum(V.tx, V.sw - w, 0);
+    V.ty = h <= V.sh ? (V.sh - h) / 2 : clampNum(V.ty, V.sh - h, 0);
+  }
+
+  /* 按图片原始像素铺开，再缩到刚好放进舞台 */
+  function vFit() {
+    const iw = viewerImg.naturalWidth, ih = viewerImg.naturalHeight;
+    const sw = viewerStage.clientWidth, sh = viewerStage.clientHeight;
+    if (!iw || !ih || !sw || !sh) return;
+    V.iw = iw; V.ih = ih; V.sw = sw; V.sh = sh;
+    viewerImg.style.width = iw + "px";
+    viewerImg.style.height = ih + "px";
+    V.base = Math.min(sw / iw, sh / ih);
+    V.min = V.base;
+    // 本来就比屏幕小的图放大 2 倍够看，大图最多 6 倍
+    V.max = V.base * (V.base >= 1 ? 2 : 6);
+    V.s = V.base;
+    V.tx = (sw - iw * V.base) / 2;
+    V.ty = (sh - ih * V.base) / 2;
+    viewerImg.style.transition = "";
+    vApply();
+  }
+
+  function vZoomTo(target, cx, cy, animate) {
+    target = clampNum(target, V.min, V.max);
+    const ratio = target / V.s;
+    V.tx = cx - (cx - V.tx) * ratio;
+    V.ty = cy - (cy - V.ty) * ratio;
+    V.s = target;
+    vClamp();
+    clearTimeout(vTimer);
+    viewerImg.style.transition = animate
+      ? "transform .26s cubic-bezier(.2,.9,.3,1.04)"
+      : "";
+    vApply();
+    if (animate) vTimer = window.setTimeout(() => { viewerImg.style.transition = ""; }, 280);
+  }
+
+  function vHit(x, y) {
+    return x >= V.tx && x <= V.tx + V.iw * V.s
+        && y >= V.ty && y <= V.ty + V.ih * V.s;
+  }
+
+  function vTap(x, y) {
+    const now = Date.now();
+    if (now - lastTap < 300) {
+      clearTimeout(tapTimer);
+      lastTap = 0;
+      vZoomTo(V.s > V.min * 1.05 ? V.min : Math.min(V.max, V.min * 2.5), x, y, true);
+      return;
+    }
+    lastTap = now;
+    clearTimeout(tapTimer);
+    tapTimer = window.setTimeout(() => {
+      lastTap = 0;
+      if (!vHit(x, y)) closeViewer();
+    }, 310);
   }
 
   function openViewer(src, caption) {
     if (!src) return;
-    viewerImg.classList.remove("is-zoom");
-    viewerImg.src = src;
     viewerCap.dataset.base = caption || "";
-    viewerCap.textContent = (caption || "") + " · 点图片放大";
+    viewerCap.textContent = (caption || "") + " · 双指缩放，双击放大";
+    viewerImg.removeAttribute("style");
+    viewerImg.onload = () => { if (viewerOpen) vFit(); };
+    viewerImg.src = src;
     pushGuard("viewer");
     viewerWrap.hidden = false;
     void viewerWrap.offsetHeight;
     viewerWrap.classList.add("is-open");
     document.body.style.overflow = "hidden";
     viewerOpen = true;
-    viewerScroll.scrollTop = 0;
-    viewerScroll.scrollLeft = 0;
+    if (viewerImg.complete && viewerImg.naturalWidth) vFit();
   }
 
   function closeViewer(skipGuard) {
     if (!viewerOpen) return;
     if (!skipGuard) popGuard("viewer");
     viewerOpen = false;
+    pinch = null; drag = null; mouseDrag = null;
+    clearTimeout(tapTimer);
+    lastTap = 0;
     viewerWrap.classList.remove("is-open");
     document.body.style.overflow =
       (sheetOpen || viewManage.classList.contains("is-open") || !dialogWrap.hidden) ? "hidden" : "";
@@ -711,8 +789,132 @@
       if (viewerOpen) return;
       viewerWrap.hidden = true;
       viewerImg.removeAttribute("src");
+      viewerImg.removeAttribute("style");
     }, 220);
   }
+
+  /* ---- 触摸：双指捏合、单指拖动、双击 ---- */
+  const tDist = (a, b) => {
+    const dx = a.clientX - b.clientX, dy = a.clientY - b.clientY;
+    return Math.sqrt(dx * dx + dy * dy) || 1;
+  };
+
+  viewerStage.addEventListener("touchstart", e => {
+    if (!viewerOpen) return;
+    const r = viewerStage.getBoundingClientRect();
+    if (e.touches.length >= 2) {
+      const a = e.touches[0], b = e.touches[1];
+      pinch = {
+        d0: tDist(a, b),
+        cx0: (a.clientX + b.clientX) / 2 - r.left,
+        cy0: (a.clientY + b.clientY) / 2 - r.top,
+        s0: V.s, tx0: V.tx, ty0: V.ty
+      };
+      drag = null;
+      tapMoved = true;
+    } else if (e.touches.length === 1) {
+      const t = e.touches[0];
+      drag = { x0: t.clientX, y0: t.clientY, tx0: V.tx, ty0: V.ty };
+      tapMoved = false;
+    }
+  }, { passive: true });
+
+  viewerStage.addEventListener("touchmove", e => {
+    if (!viewerOpen) return;
+    const r = viewerStage.getBoundingClientRect();
+    if (pinch && e.touches.length >= 2) {
+      e.preventDefault();
+      const a = e.touches[0], b = e.touches[1];
+      const ns = clampNum(pinch.s0 * (tDist(a, b) / pinch.d0), V.min, V.max);
+      const ratio = ns / pinch.s0;
+      const cx = (a.clientX + b.clientX) / 2 - r.left;
+      const cy = (a.clientY + b.clientY) / 2 - r.top;
+      V.s = ns;
+      V.tx = cx - (pinch.cx0 - pinch.tx0) * ratio;
+      V.ty = cy - (pinch.cy0 - pinch.ty0) * ratio;
+      vClamp();
+      clearTimeout(vTimer);
+      viewerImg.style.transition = "";
+      vApply();
+      return;
+    }
+    if (drag && e.touches.length === 1) {
+      const t = e.touches[0];
+      const dx = t.clientX - drag.x0, dy = t.clientY - drag.y0;
+      if (Math.abs(dx) > 6 || Math.abs(dy) > 6) tapMoved = true;
+      if (V.s > V.min * 1.001) {
+        e.preventDefault();
+        V.tx = drag.tx0 + dx;
+        V.ty = drag.ty0 + dy;
+        vClamp();
+        clearTimeout(vTimer);
+        viewerImg.style.transition = "";
+        vApply();
+      }
+    }
+  }, { passive: false });
+
+  viewerStage.addEventListener("touchend", e => {
+    if (!viewerOpen) return;
+    if (e.touches.length === 0) {
+      const wasPinch = !!pinch;
+      pinch = null;
+      drag = null;
+      if (!wasPinch && !tapMoved && e.changedTouches.length) {
+        const r = viewerStage.getBoundingClientRect();
+        const t = e.changedTouches[0];
+        vTap(t.clientX - r.left, t.clientY - r.top);
+      }
+      tapMoved = false;
+    } else if (e.touches.length === 1) {
+      pinch = null;
+      const t = e.touches[0];
+      drag = { x0: t.clientX, y0: t.clientY, tx0: V.tx, ty0: V.ty };
+    }
+  });
+
+  /* ---- 桌面：滚轮缩放 + 按住拖动 ---- */
+  if (!("ontouchstart" in window)) {
+    viewerStage.addEventListener("wheel", e => {
+      if (!viewerOpen) return;
+      e.preventDefault();
+      const r = viewerStage.getBoundingClientRect();
+      vZoomTo(V.s * Math.exp(-e.deltaY * 0.0015),
+        e.clientX - r.left, e.clientY - r.top, false);
+    }, { passive: false });
+
+    viewerStage.addEventListener("mousedown", e => {
+      if (!viewerOpen || e.button !== 0) return;
+      mouseDrag = { x0: e.clientX, y0: e.clientY, tx0: V.tx, ty0: V.ty, moved: false };
+    });
+    window.addEventListener("mousemove", e => {
+      if (!mouseDrag) return;
+      const dx = e.clientX - mouseDrag.x0, dy = e.clientY - mouseDrag.y0;
+      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) mouseDrag.moved = true;
+      if (V.s > V.min * 1.001) {
+        e.preventDefault();
+        V.tx = mouseDrag.tx0 + dx;
+        V.ty = mouseDrag.ty0 + dy;
+        vClamp();
+        viewerImg.style.transition = "";
+        vApply();
+      }
+    });
+    window.addEventListener("mouseup", e => {
+      if (!mouseDrag) return;
+      const moved = mouseDrag.moved;
+      mouseDrag = null;
+      if (moved) return;
+      const r = viewerStage.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+      vTap(e.clientX - r.left, e.clientY - r.top);
+    });
+  }
+
+  window.addEventListener("resize", () => { if (viewerOpen) vFit(); });
+  // iOS 上禁掉系统级的双指放大，交给图片自己处理
+  document.addEventListener("gesturestart", e => { if (viewerOpen) e.preventDefault(); }, { passive: false });
+  document.addEventListener("gesturechange", e => { if (viewerOpen) e.preventDefault(); }, { passive: false });
 
   /* ---------------- 图片压缩 ---------------- */
   const IMG_LIMIT = 420 * 1024;   // dataURL 字符数上限，约 300KB 原图
@@ -1475,14 +1677,6 @@
   $("#btnCfmCancel").addEventListener("click", () => closeConfirm());
   $("#btnCfmOk").addEventListener("click", doDelete);
   $("#btnViewerClose").addEventListener("click", () => closeViewer());
-
-  viewerScroll.addEventListener("click", e => {
-    if (e.target === viewerImg) {
-      setZoom(!viewerImg.classList.contains("is-zoom"));
-      return;
-    }
-    if (e.target === viewerScroll) closeViewer();
-  });
 
   document.querySelectorAll(".press").forEach(pressFeedback);
 
