@@ -313,7 +313,7 @@
   /* 大图查看 */
   #viewerWrap{z-index:60;}
   .viewer{
-    position:absolute;inset:0;background:rgba(18,16,14,.975);
+    position:absolute;inset:0;background:#12100e;
     opacity:0;transition:opacity .22s ease;
   }
   .overlay.is-open .viewer{opacity:1;}
@@ -322,16 +322,12 @@
     top:calc(env(safe-area-inset-top) + 56px);
     left:12px;right:12px;
     bottom:calc(env(safe-area-inset-bottom) + 46px);
-    overflow:hidden;touch-action:none;
+    overflow:hidden;touch-action:none;border-radius:12px;background:#0d0c0b;
     -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
   }
-  .viewer-stage img{
-    position:absolute;left:0;top:0;
-    max-width:none;max-height:none;display:block;
-    transform-origin:0 0;-webkit-transform-origin:0 0;
-    will-change:transform;pointer-events:none;
-    border-radius:12px;background:#0d0c0b;
-    -webkit-user-drag:none;
+  /* 用 canvas 逐帧重绘，合成层永远是屏幕大小，放大再大也不会撑爆纹理 */
+  .viewer-stage canvas{
+    position:absolute;left:0;top:0;display:block;width:100%;height:100%;
   }
   .viewer-cap{
     position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 6px);
@@ -480,7 +476,7 @@
   <div class="backdrop" data-close="viewer"></div>
   <div class="viewer" role="dialog" aria-modal="true" aria-label="打法配图">
     <div class="viewer-stage" id="viewerStage">
-      <img id="viewerImg" alt="打法配图">
+      <canvas id="viewerCanvas"></canvas>
     </div>
     <div class="viewer-cap" id="viewerCap"></div>
     <button class="viewer-x press" id="btnViewerClose" type="button" aria-label="关闭">×</button>
@@ -675,27 +671,60 @@
   }
 
   const viewerWrap = $("#viewerWrap");
-  const viewerImg = $("#viewerImg");
   const viewerCap = $("#viewerCap");
   const viewerStage = $("#viewerStage");
+  const viewerCanvas = $("#viewerCanvas");
+  const vctx = viewerCanvas.getContext("2d");
+  const vimg = new Image();
   let viewerOpen = false;
 
-  /* 手势缩放状态：s 是绝对缩放，tx/ty 是图片左上角相对舞台的偏移 */
-  const V = { s: 1, tx: 0, ty: 0, base: 1, min: 1, max: 1, iw: 0, ih: 0, sw: 0, sh: 0 };
+  /* 缩放状态：s 是绝对缩放，tx/ty 是图片左上角相对舞台的偏移 */
+  const V = { s: 1, tx: 0, ty: 0, base: 1, min: 1, max: 1, iw: 0, ih: 0, sw: 0, sh: 0, dpr: 1 };
   let pinch = null;
   let drag = null;
   let mouseDrag = null;
   let lastTap = 0;
   let tapMoved = false;
   let tapTimer = 0;
-  let vTimer = 0;
+  let vAnim = 0;
+  let vDrawPending = 0;
 
   const clampNum = (v, a, b) => Math.min(b, Math.max(a, v));
 
-  function vApply() {
-    viewerImg.style.transform =
-      "translate3d(" + V.tx + "px," + V.ty + "px,0) scale(" + V.s + ")";
-    viewerImg.style.borderRadius = V.s > V.base * 1.01 ? "0" : "12px";
+  /* canvas 的像素尺寸 = 舞台尺寸 × dpr，永远只有屏幕那么大，放多大都不会撑爆纹理 */
+  function vSizeCanvas() {
+    const sw = viewerStage.clientWidth, sh = viewerStage.clientHeight;
+    if (!sw || !sh) return false;
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    V.sw = sw; V.sh = sh; V.dpr = dpr;
+    const w = Math.round(sw * dpr), h = Math.round(sh * dpr);
+    if (viewerCanvas.width !== w) viewerCanvas.width = w;
+    if (viewerCanvas.height !== h) viewerCanvas.height = h;
+    return true;
+  }
+
+  function vDraw() {
+    vDrawPending = 0;
+    if (!V.sw || !V.sh) return;
+    vctx.setTransform(V.dpr, 0, 0, V.dpr, 0, 0);
+    vctx.clearRect(0, 0, V.sw, V.sh);
+    if (!vimg.naturalWidth || V.s <= 0) return;
+    // 只取屏幕上看得见的那一块，绘图面积封顶在屏幕范围
+    const sx = Math.max(0, -V.tx / V.s);
+    const sy = Math.max(0, -V.ty / V.s);
+    const cw = Math.min(V.iw - sx, V.sw / V.s);
+    const ch = Math.min(V.ih - sy, V.sh / V.s);
+    if (cw <= 0 || ch <= 0) return;
+    vctx.imageSmoothingEnabled = true;
+    vctx.imageSmoothingQuality = "high";
+    vctx.drawImage(vimg, sx, sy, cw, ch,
+      V.tx + sx * V.s, V.ty + sy * V.s, cw * V.s, ch * V.s);
+  }
+
+  /* 同一帧里的多次手势事件只重绘一次 */
+  function vRender() {
+    if (vDrawPending) return;
+    vDrawPending = window.requestAnimationFrame(vDraw);
   }
 
   function vClamp() {
@@ -704,38 +733,58 @@
     V.ty = h <= V.sh ? (V.sh - h) / 2 : clampNum(V.ty, V.sh - h, 0);
   }
 
-  /* 按图片原始像素铺开，再缩到刚好放进舞台 */
+  /* 把图片缩到刚好放进舞台并居中 */
   function vFit() {
-    const iw = viewerImg.naturalWidth, ih = viewerImg.naturalHeight;
-    const sw = viewerStage.clientWidth, sh = viewerStage.clientHeight;
-    if (!iw || !ih || !sw || !sh) return;
-    V.iw = iw; V.ih = ih; V.sw = sw; V.sh = sh;
-    viewerImg.style.width = iw + "px";
-    viewerImg.style.height = ih + "px";
-    V.base = Math.min(sw / iw, sh / ih);
+    if (!vSizeCanvas()) return;
+    const iw = vimg.naturalWidth, ih = vimg.naturalHeight;
+    if (!iw || !ih) return;
+    V.iw = iw; V.ih = ih;
+    V.base = Math.min(V.sw / iw, V.sh / ih);
     V.min = V.base;
     // 本来就比屏幕小的图放大 2 倍够看，大图最多 6 倍
     V.max = V.base * (V.base >= 1 ? 2 : 6);
     V.s = V.base;
-    V.tx = (sw - iw * V.base) / 2;
-    V.ty = (sh - ih * V.base) / 2;
-    viewerImg.style.transition = "";
-    vApply();
+    V.tx = (V.sw - iw * V.base) / 2;
+    V.ty = (V.sh - ih * V.base) / 2;
+    vDraw();
   }
 
   function vZoomTo(target, cx, cy, animate) {
     target = clampNum(target, V.min, V.max);
     const ratio = target / V.s;
-    V.tx = cx - (cx - V.tx) * ratio;
-    V.ty = cy - (cy - V.ty) * ratio;
-    V.s = target;
+    const to = {
+      s: target,
+      tx: cx - (cx - V.tx) * ratio,
+      ty: cy - (cy - V.ty) * ratio
+    };
+    // 借 V 算一次边界，再恢复现场
+    const oldS = V.s, oldX = V.tx, oldY = V.ty;
+    V.s = to.s; V.tx = to.tx; V.ty = to.ty;
     vClamp();
-    clearTimeout(vTimer);
-    viewerImg.style.transition = animate
-      ? "transform .26s cubic-bezier(.2,.9,.3,1.04)"
-      : "";
-    vApply();
-    if (animate) vTimer = window.setTimeout(() => { viewerImg.style.transition = ""; }, 280);
+    to.tx = V.tx; to.ty = V.ty;
+    V.s = oldS; V.tx = oldX; V.ty = oldY;
+    if (animate) {
+      vAnimateTo(to, 260);
+    } else {
+      V.s = to.s; V.tx = to.tx; V.ty = to.ty;
+      vRender();
+    }
+  }
+
+  function vAnimateTo(to, dur) {
+    window.cancelAnimationFrame(vAnim);
+    const from = { s: V.s, tx: V.tx, ty: V.ty };
+    const t0 = window.performance && window.performance.now ? window.performance.now() : Date.now();
+    const step = now => {
+      const k = Math.min(1, (now - t0) / dur);
+      const e = 1 - Math.pow(1 - k, 3);
+      V.s = from.s + (to.s - from.s) * e;
+      V.tx = from.tx + (to.tx - from.tx) * e;
+      V.ty = from.ty + (to.ty - from.ty) * e;
+      vDraw();
+      if (k < 1) vAnim = window.requestAnimationFrame(step);
+    };
+    vAnim = window.requestAnimationFrame(step);
   }
 
   function vHit(x, y) {
@@ -763,16 +812,17 @@
     if (!src) return;
     viewerCap.dataset.base = caption || "";
     viewerCap.textContent = (caption || "") + " · 双指缩放，双击放大";
-    viewerImg.removeAttribute("style");
-    viewerImg.onload = () => { if (viewerOpen) vFit(); };
-    viewerImg.src = src;
+    vimg.onload = () => { if (viewerOpen) vFit(); };
+    vimg.onerror = () => { if (viewerOpen) vDraw(); };
+    vimg.src = src;
     pushGuard("viewer");
     viewerWrap.hidden = false;
     void viewerWrap.offsetHeight;
     viewerWrap.classList.add("is-open");
     document.body.style.overflow = "hidden";
     viewerOpen = true;
-    if (viewerImg.complete && viewerImg.naturalWidth) vFit();
+    vSizeCanvas();
+    if (vimg.complete && vimg.naturalWidth) vFit();
   }
 
   function closeViewer(skipGuard) {
@@ -781,6 +831,9 @@
     viewerOpen = false;
     pinch = null; drag = null; mouseDrag = null;
     clearTimeout(tapTimer);
+    window.cancelAnimationFrame(vAnim);
+    window.cancelAnimationFrame(vDrawPending);
+    vAnim = 0; vDrawPending = 0;
     lastTap = 0;
     viewerWrap.classList.remove("is-open");
     document.body.style.overflow =
@@ -788,8 +841,8 @@
     window.setTimeout(() => {
       if (viewerOpen) return;
       viewerWrap.hidden = true;
-      viewerImg.removeAttribute("src");
-      viewerImg.removeAttribute("style");
+      vctx.clearRect(0, 0, viewerCanvas.width, viewerCanvas.height);
+      vimg.removeAttribute("src");
     }, 220);
   }
 
@@ -812,6 +865,7 @@
       };
       drag = null;
       tapMoved = true;
+      window.cancelAnimationFrame(vAnim);
     } else if (e.touches.length === 1) {
       const t = e.touches[0];
       drag = { x0: t.clientX, y0: t.clientY, tx0: V.tx, ty0: V.ty };
@@ -833,9 +887,7 @@
       V.tx = cx - (pinch.cx0 - pinch.tx0) * ratio;
       V.ty = cy - (pinch.cy0 - pinch.ty0) * ratio;
       vClamp();
-      clearTimeout(vTimer);
-      viewerImg.style.transition = "";
-      vApply();
+      vRender();
       return;
     }
     if (drag && e.touches.length === 1) {
@@ -847,9 +899,7 @@
         V.tx = drag.tx0 + dx;
         V.ty = drag.ty0 + dy;
         vClamp();
-        clearTimeout(vTimer);
-        viewerImg.style.transition = "";
-        vApply();
+        vRender();
       }
     }
   }, { passive: false });
@@ -896,8 +946,7 @@
         V.tx = mouseDrag.tx0 + dx;
         V.ty = mouseDrag.ty0 + dy;
         vClamp();
-        viewerImg.style.transition = "";
-        vApply();
+        vRender();
       }
     });
     window.addEventListener("mouseup", e => {
