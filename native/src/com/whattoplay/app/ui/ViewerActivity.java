@@ -6,9 +6,6 @@ import android.content.Intent;
 import android.graphics.Bitmap;
 import android.os.Bundle;
 import android.view.View;
-import android.view.ViewGroup;
-import android.widget.FrameLayout;
-import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
@@ -16,7 +13,8 @@ import com.whattoplay.app.R;
 import com.whattoplay.app.util.Img;
 
 /**
- * 看大图：默认适应屏幕，点一下切到原始尺寸（可上下拖动），再点还原。
+ * 看大图：双指捏合缩放、放大后拖动、双击在适应屏幕与 2.5 倍之间切换。
+ * 缩放只发生在这一页的图片控件内部，其它页面没有缩放能力。
  */
 public class ViewerActivity extends Activity {
 
@@ -29,35 +27,26 @@ public class ViewerActivity extends Activity {
         c.startActivity(i);
     }
 
-    private ImageView img;
+    private ZoomImageView img;
     private TextView hint;
     private Bitmap bm;
-    private boolean zoomed;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_viewer);
 
-        img = (ImageView) findViewById(R.id.viewerImg);
+        img = (ZoomImageView) findViewById(R.id.viewerImg);
         hint = (TextView) findViewById(R.id.tvHint);
         String src = getIntent().getStringExtra("img");
 
-        bm = Img.bitmap(this, src, 1600);
+        bm = Img.bitmap(this, src, 2048);
         if (bm == null) {
             Toast.makeText(this, "这张图读不出来", Toast.LENGTH_SHORT).show();
             finish();
             return;
         }
         img.setImageBitmap(bm);
-        applyZoom(false);
-
-        img.setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                applyZoom(!zoomed);
-            }
-        });
 
         findViewById(R.id.btnClose).setOnClickListener(new View.OnClickListener() {
             @Override
@@ -65,34 +54,19 @@ public class ViewerActivity extends Activity {
                 finish();
             }
         });
-    }
 
-    private void applyZoom(boolean on) {
-        zoomed = on;
-        int w = bm.getWidth();
-        int h = bm.getHeight();
-        FrameLayout.LayoutParams lp;
-        if (on) {
-            lp = new FrameLayout.LayoutParams(w, h);
-            hint.setText("已放大到原始尺寸，拖动能上下看全图");
-        } else {
-            lp = new FrameLayout.LayoutParams(
-                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
-            hint.setText("点一下放大，再点还原");
-        }
-        lp.gravity = android.view.Gravity.CENTER;
-        img.setLayoutParams(lp);
         hint.postDelayed(new Runnable() {
             @Override
             public void run() {
-                hint.animate().alpha(0f).setDuration(300).start();
+                if (hint != null) hint.animate().alpha(0f).setDuration(400).start();
             }
-        }, 1800);
+        }, 2600);
     }
 
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        if (img != null) img.setImageDrawable(null);
         if (bm != null) {
             bm.recycle();
             bm = null;

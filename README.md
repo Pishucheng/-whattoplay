@@ -10,18 +10,18 @@
 
 安卓端有两个版本，功能一样，底层不同：
 
-| | 原生版 v2.1 | WebView 版 v1.3 |
+| | 原生版 v2.2 | WebView 版 v1.3 |
 |---|---|---|
 | 界面 | Java + 原生控件（和原版 App 同一套技术） | 网页装在 WebView 里 |
 | 体积 | 1.8MB | 3.4MB |
-| 双指缩放 | 不可能（原生界面没有这个能力） | 已通过代码禁用 |
+| 双指缩放 | 首页/列表无缩放；**看大图页支持双指捏合、拖动、双击** | 已通过代码禁用 |
 | 适合 | **推荐**，手感最接近老版 | 想随时改界面时更方便（改 HTML 即可） |
 
 两个包名、签名都相同，可以互相覆盖安装。
 
 ## 下载安装（安卓）
 
-**推荐装原生版** [`whattoplay-v2.1.apk`](./whattoplay-v2.1.apk)（约 1.8MB）。
+**推荐装原生版** [`whattoplay-v2.2.apk`](./whattoplay-v2.2.apk)（约 1.8MB）。
 
 1. 把 APK 传到安卓手机（微信文件传输助手、数据线、网盘都行）
 2. 点开安装，系统提示「未知来源」时允许一次
@@ -35,7 +35,8 @@
 
 | 版本 | 文件 | 说明 |
 |---|---|---|
-| **v2.1** | [whattoplay-v2.1.apk](./whattoplay-v2.1.apk) | 修两个 bug：点「看看能玩什么」闪退、「＋ 新增打法」按钮白底白字看不见 |
+| **v2.2** | [whattoplay-v2.2.apk](./whattoplay-v2.2.apk) | 看大图支持双指捏合缩放、放大后拖动、双击快速放大/还原 |
+| v2.1 | [whattoplay-v2.1.apk](./whattoplay-v2.1.apk) | 修两个 bug：点「看看能玩什么」闪退、「＋ 新增打法」按钮白底白字看不见 |
 | v2.0 | [whattoplay-v2.0-native.apk](./whattoplay-v2.0-native.apk) | 原生重写：无 WebView、无页面缩放，界面参数照老版（92dp 格子、22dp 圆角、底部面板）；**点结果闪退** |
 | v1.3 | [whattoplay-v1.3.apk](./whattoplay-v1.3.apk) | WebView 版：关闭双指缩放；选图、导入、导出均正常 |
 | v1.2 | [whattoplay-v1.2.apk](./whattoplay-v1.2.apk) | 修复「添加图片 / 导入备份」点不开文件选择；App 内可正常导出备份 |
@@ -53,7 +54,7 @@ https://aa068ae448eb2a44c.app.workbuddy.host/?sharecode=L6VPZFX7UQ
 1. 首页点选两个被禁的阵营（也可以只选一个）
 2. 点「看看能玩什么」→ 分成「可以玩」和「不能玩」两组
 3. 「不能玩」会写明原因，例如「因为 三分、大河 被禁」
-4. 点卡片右侧缩略图可以看完整大图，点图放大，返回键只关图、不退页
+4. 点卡片右侧缩略图看完整大图：双指捏合缩放、放大后单指拖动、双击在「适应屏幕/2.5 倍」间切换；返回键只关图、不退页
 
 「我的打法」页可以新增、编辑、删除自己的打法：
 
@@ -72,7 +73,7 @@ https://aa068ae448eb2a44c.app.workbuddy.host/?sharecode=L6VPZFX7UQ
 ## 仓库结构
 
 ```
-whattoplay-v2.1.apk          原生版安装包（推荐）
+whattoplay-v2.2.apk          原生版安装包（推荐）
 native/                      原生版工程：Java + XML 布局，无 WebView
   src/com/whattoplay/app/    MainActivity / ManageActivity / ResultSheet /
                              StrategyEditDialog / ViewerActivity / FlowLayout

@@ -27,5 +27,6 @@
     <string name="img_change">更换图片</string>
     <string name="img_remove">移除</string>
     <string name="no_req">无阵营限制，怎么禁都能玩</string>
+    <string name="zoom_hint">双指缩放 · 双击放大 · 放大后拖动</string>
     <string name="tip_store">打法存在这台手机里，换手机请先导出、再导入</string>
 </resources>

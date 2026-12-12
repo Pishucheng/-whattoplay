@@ -4,27 +4,12 @@
     android:layout_height="match_parent"
     android:background="#FF000000">
 
-    <ScrollView
-        android:id="@+id/viewerScroll"
+    <com.whattoplay.app.ui.ZoomImageView
+        android:id="@+id/viewerImg"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:fillViewport="true"
-        android:scrollbars="none">
-
-        <FrameLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content">
-
-            <ImageView
-                android:id="@+id/viewerImg"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_gravity="center"
-                android:adjustViewBounds="true"
-                android:contentDescription="配图"
-                android:scaleType="fitCenter" />
-        </FrameLayout>
-    </ScrollView>
+        android:contentDescription="配图"
+        android:scaleType="matrix" />
 
     <TextView
         android:id="@+id/btnClose"
@@ -50,7 +35,7 @@
         android:paddingTop="6dp"
         android:paddingEnd="12dp"
         android:paddingBottom="6dp"
-        android:text="点一下放大，再点还原"
+        android:text="@string/zoom_hint"
         android:textColor="#CCFFFFFF"
         android:textSize="12sp" />
 </FrameLayout>
