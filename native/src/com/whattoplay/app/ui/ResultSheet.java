@@ -56,7 +56,13 @@ public class ResultSheet extends Dialog {
         panel = findViewById(R.id.sheetPanel);
         scroll = (ScrollView) findViewById(R.id.sheetScroll);
 
-        fill();
+        try {
+            fill();
+        } catch (Throwable t) {
+            // 兜底：任何意外都只提示，不让 App 闪退
+            android.widget.Toast.makeText(getContext(), "结果加载失败：" + t,
+                    android.widget.Toast.LENGTH_LONG).show();
+        }
 
         TextView reselect = (TextView) findViewById(R.id.btnReselect);
         Ui.press(reselect);
@@ -99,7 +105,8 @@ public class ResultSheet extends Dialog {
         Context c = getContext();
         LayoutInflater inflater = LayoutInflater.from(c);
 
-        LinearLayout chips = (LinearLayout) findViewById(R.id.bannedChips);
+        // 注意：bannedChips 是 FlowLayout（继承 ViewGroup），不能按 LinearLayout 强转
+        ViewGroup chips = (ViewGroup) findViewById(R.id.bannedChips);
         chips.removeAllViews();
         for (String id : banned) {
             Faction f = Faction.byId(id);

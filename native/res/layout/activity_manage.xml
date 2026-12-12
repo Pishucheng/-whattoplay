@@ -55,7 +55,7 @@
         android:layout_width="match_parent"
         android:layout_height="52dp"
         android:layout_marginTop="12dp"
-        android:background="@drawable/bg_card"
+        android:background="@drawable/bg_accent"
         android:gravity="center"
         android:text="@string/add"
         android:textColor="@color/onAccent"

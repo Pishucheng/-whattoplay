@@ -10,7 +10,7 @@
 
 安卓端有两个版本，功能一样，底层不同：
 
-| | 原生版 v2.0 | WebView 版 v1.3 |
+| | 原生版 v2.1 | WebView 版 v1.3 |
 |---|---|---|
 | 界面 | Java + 原生控件（和原版 App 同一套技术） | 网页装在 WebView 里 |
 | 体积 | 1.8MB | 3.4MB |
@@ -21,7 +21,7 @@
 
 ## 下载安装（安卓）
 
-**推荐装原生版** [`whattoplay-v2.0-native.apk`](./whattoplay-v2.0-native.apk)（约 1.8MB）。
+**推荐装原生版** [`whattoplay-v2.1.apk`](./whattoplay-v2.1.apk)（约 1.8MB）。
 
 1. 把 APK 传到安卓手机（微信文件传输助手、数据线、网盘都行）
 2. 点开安装，系统提示「未知来源」时允许一次
@@ -31,11 +31,12 @@
 
 ### 历史版本
 
-所有包签名相同，可以互相覆盖安装。注意 **v2.0 是原生实现，和 WebView 版的数据不互通**（切换后按内置 9 套重新开始，自己的打法用「导出/导入备份」搬过去）。
+所有包签名相同，可以互相覆盖安装。注意 **v2.0 起是原生实现，和 WebView 版的数据不互通**（切换后按内置 9 套重新开始，自己的打法用「导出/导入备份」搬过去）。
 
 | 版本 | 文件 | 说明 |
 |---|---|---|
-| **v2.0** | [whattoplay-v2.0-native.apk](./whattoplay-v2.0-native.apk) | 原生重写：无 WebView、无页面缩放，界面参数照老版（92dp 格子、22dp 圆角、底部面板）|
+| **v2.1** | [whattoplay-v2.1.apk](./whattoplay-v2.1.apk) | 修两个 bug：点「看看能玩什么」闪退、「＋ 新增打法」按钮白底白字看不见 |
+| v2.0 | [whattoplay-v2.0-native.apk](./whattoplay-v2.0-native.apk) | 原生重写：无 WebView、无页面缩放，界面参数照老版（92dp 格子、22dp 圆角、底部面板）；**点结果闪退** |
 | v1.3 | [whattoplay-v1.3.apk](./whattoplay-v1.3.apk) | WebView 版：关闭双指缩放；选图、导入、导出均正常 |
 | v1.2 | [whattoplay-v1.2.apk](./whattoplay-v1.2.apk) | 修复「添加图片 / 导入备份」点不开文件选择；App 内可正常导出备份 |
 | v1.1 | [whattoplay-v1.1.apk](./whattoplay-v1.1.apk) | 改为沉浸式状态栏（透明、背景铺到顶端）；**选图点了没反应** |
@@ -71,7 +72,7 @@ https://aa068ae448eb2a44c.app.workbuddy.host/?sharecode=L6VPZFX7UQ
 ## 仓库结构
 
 ```
-whattoplay-v2.0-native.apk   原生版安装包（推荐）
+whattoplay-v2.1.apk          原生版安装包（推荐）
 native/                      原生版工程：Java + XML 布局，无 WebView
   src/com/whattoplay/app/    MainActivity / ManageActivity / ResultSheet /
                              StrategyEditDialog / ViewerActivity / FlowLayout
