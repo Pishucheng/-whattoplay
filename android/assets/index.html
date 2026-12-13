@@ -559,9 +559,18 @@ window.__EMB__ = {p1:{i:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
     });
   }
 
+  let imgHealed = false;
+
+  /* 这些值在单文件版里拿不到图：空串、img/ 相对路径（老数据遗留）。
+     线上版走相对路径是有效的，所以这只在 EMB 存在的单文件版里纠正。 */
+  function isBadImgPath(v) {
+    return !v || v.indexOf("img/") === 0 || v.indexOf("./img/") === 0 || v.indexOf("../img/") === 0;
+  }
+
   function unpackImgs(list) {
     if (!EMB) return list;
     list.forEach(s => {
+      /* 1) emb: 标记 → 真实 base64 */
       if (typeof s.img === "string" && s.img.indexOf(EMB_PREFIX) === 0) {
         const e = EMB[s.img.slice(EMB_PREFIX.length)];
         s.img = (e && e.i) || "";
@@ -569,6 +578,12 @@ window.__EMB__ = {p1:{i:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       if (typeof s.thumb === "string" && s.thumb.indexOf(EMB_PREFIX) === 0) {
         const e = EMB[s.thumb.slice(EMB_PREFIX.length)];
         s.thumb = (e && (e.t || e.i)) || "";
+      }
+      /* 2) 老版本存下的相对路径 / 空值：内置项直接用内嵌图补上 */
+      const e = EMB[s.id];
+      if (e) {
+        if (isBadImgPath(s.img)) { s.img = e.i; imgHealed = true; }
+        if (isBadImgPath(s.thumb)) { s.thumb = e.t || e.i; imgHealed = true; }
       }
     });
     return list;
@@ -618,6 +633,7 @@ window.__EMB__ = {p1:{i:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
 
   function load() {
     try {
+      imgHealed = false;
       const raw = localStorage.getItem(KEY);
       let list = [];
       if (raw) {
@@ -651,7 +667,7 @@ window.__EMB__ = {p1:{i:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
       } else if (!raw) {
         list = seed();
         save(list);
-      } else if (renamed) {
+      } else if (renamed || imgHealed) {
         save(list);
       }
 

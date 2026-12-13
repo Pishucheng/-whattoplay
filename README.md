@@ -10,7 +10,7 @@
 
 安卓端有两个版本，功能一样，底层不同：
 
-| | 原生版 v2.6 | WebView 版 v1.7 |
+| | 原生版 v2.6 | WebView 版 v1.8 |
 |---|---|---|
 | 界面 | Java + 原生控件（和原版 App 同一套技术） | 网页装在 WebView 里 |
 | 体积 | 4.9MB | 4.5MB |
@@ -42,6 +42,7 @@
 | v2.2 | [whattoplay-v2.2.apk](./whattoplay-v2.2.apk) | 看大图支持双指捏合缩放、放大后拖动、双击快速放大/还原 |
 | v2.1 | [whattoplay-v2.1.apk](./whattoplay-v2.1.apk) | 修两个 bug：点「看看能玩什么」闪退、「＋ 新增打法」按钮白底白字看不见 |
 | v2.0 | [whattoplay-v2.0-native.apk](./whattoplay-v2.0-native.apk) | 原生重写：无 WebView、无页面缩放，界面参数照老版（92dp 格子、22dp 圆角、底部面板）；**点结果闪退** |
+| v1.8 | [whattoplay-v1.8.apk](./whattoplay-v1.8.apk) | WebView 版：修复老数据里 img/ 相对路径导致缩略图空白 |
 | v1.7 | [whattoplay-v1.7.apk](./whattoplay-v1.7.apk) | WebView 版：改名 + 修复存储超限 |
 | v1.6 | [whattoplay-v1.6.apk](./whattoplay-v1.6.apk) | WebView 版同步 17 套打法 |
 | v1.5 | [whattoplay-v1.5.apk](./whattoplay-v1.5.apk) | WebView 版同步 13 套打法 |
@@ -118,7 +119,9 @@ GitHub Pages 从 `docs/` 目录发布（`docs/` 内容与 `web/` 相同，改完
 
 单文件离线版（`这把玩什么阵容-离线版.html`）和 WebView 版把 17 张图 base64 内嵌在页面里。如果整份列表原样写进 `localStorage`，数据接近 6MB，超过浏览器 5MB 配额，`setItem` 抛 `QuotaExceededError` 被静默吞掉——表现就是「自己加的打法一刷新就没了」。
 
-现在配图集中放在页面里的 `window.__EMB__` 表，`localStorage` 里只存 `emb:p16` 这样的短标记，整份数据约 2KB；读取时再和 `__EMB__` 对上。导出备份时会把标记还原成真图，换手机导入后配图照旧。
+现在配图集中放在页面里的 `window.__EMB__` 表，`localStorage` 里只存 `emb:p16` 这样的短标记，整份数据约 2KB；读取时再和 `__EMB__` 对上。
+
+老数据里存的 `img/p6.jpg` 这类相对路径在单文件版里必然 404（没有 `img/` 目录），读取时会自动换成内嵌图并落盘，所以升级后旧条目也会显示配图。导出备份时会把标记还原成真图，换手机导入后配图照旧。
 
 改完网页重新生成单文件版：`python3 web/build_offline.py`（要求 `img/` 里 1000px 大图齐全）。
 
@@ -154,7 +157,7 @@ native/                      原生版工程：Java + XML 布局，无 WebView
   res/layout/                9 个布局文件，参数对齐原版 App
   res/drawable-nodpi/        9 张大图 + 9 张缩略图
   build.sh                   一条命令出包
-whattoplay-v1.7.apk          WebView 版安装包
+whattoplay-v1.8.apk          WebView 版安装包
 android/               原生工程（WebView 壳，把网页打包进 assets）
   AndroidManifest.xml   包名 com.whattoplay.app，版本 1.2，minSdk 21 / target 34
   src/                  MainActivity.java（唯一的 Java 文件）
