@@ -298,6 +298,12 @@
     width:40px;height:40px;border-radius:11px;object-fit:cover;object-position:top center;flex:0 0 auto;
     margin-top:8px;margin-right:10px;box-shadow:0 0 0 1.5px rgba(0,0,0,.04);
   }
+  /* 没配图的条目占一个同样大小的浅色块，避免看起来像加载失败 */
+  .srow .sthumb.ph{
+    display:flex;align-items:center;justify-content:center;
+    background:#F1E8DD;color:#B3A08C;font-size:10px;font-weight:700;
+    letter-spacing:.5px;box-shadow:none;
+  }
   .strategy .sname{margin-right:2px;}
 
   .playable.has-img{display:flex;align-items:center;gap:12px;cursor:pointer;}
@@ -1412,6 +1418,12 @@ window.__EMB__ = {p1:{i:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBD
           if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openViewer(imgSrc(s), displayName(s)); }
         });
         row.insertBefore(th, name);
+      } else {
+        const ph = document.createElement("div");
+        ph.className = "sthumb ph";
+        ph.textContent = "无图";
+        ph.setAttribute("aria-label", "这条打法没有配图");
+        row.insertBefore(ph, name);
       }
 
       const chips = document.createElement("div");
