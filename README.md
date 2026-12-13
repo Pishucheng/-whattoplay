@@ -103,6 +103,15 @@ https://aa068ae448eb2a44c.app.workbuddy.host/?sharecode=L6VPZFX7UQ
 
 规则是「只要其中任意一个被禁，这套就不能玩」。「不能禁用的阵营」有三个的（班叔·奶瓶流），被禁掉任意一个就进「这把不能玩」。
 
+## 在线地址（两个，内容相同）
+
+| 地址 | 托管 | 说明 |
+|---|---|---|
+| https://pishucheng.github.io/-whattoplay/ | GitHub Pages | 永久免费、无期限；国内偶尔较慢 |
+| https://aa068ae448eb2a44c.app.workbuddy.host/?sharecode=L6VPZFX7UQ | WorkBuddy 平台托管 | 国内速度快；发布配置为 5 年有效期 |
+
+GitHub Pages 从 `docs/` 目录发布（`docs/` 内容与 `web/` 相同，改完网页记得两处都同步）。
+
 ## 怎么用
 
 1. 首页点选两个被禁的阵营（也可以只选一个）
