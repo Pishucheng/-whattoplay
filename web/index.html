@@ -502,9 +502,11 @@
   const KEY = "whattoplay.strategies.v1";
   const SEED_KEY = "whattoplay.seedver";
   const SEEDED_KEY = "whattoplay.seeded";
-  const SEED_VER = "5";
-  /* 上一版（4）下发过的预设 id，用于升级时判断“哪些是新加的” */
-  const PREV_SEED_IDS = ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10", "p11", "p12", "p13"];
+  const SEED_VER = "6";
+  /* 上一版（5）下发过的预设 id，用于升级时判断“哪些是新加的” */
+  /* 内置项改名修正：只改仍是旧名字的那几条，用户自己改过的一律不动 */
+  const SEED_RENAMES = { p16: ["日落海", "明先生"] };
+  const PREV_SEED_IDS = ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10", "p11", "p12", "p13", "p14", "p15", "p16", "p17"];
 
   const $ = (sel, root = document) => root.querySelector(sel);
 
@@ -537,6 +539,41 @@
   /* ---------------- 数据 ---------------- */
   let memoryOnly = null;
 
+  /* ---------- 内嵌图引用 ----------
+     离线版（单文件 HTML / WebView 版）把 17 张图的 base64 放在 window.__EMB__ 里，
+     localStorage 内只存 "emb:p16" 这样的短标记。
+     不这么做的话，17 张 800px 图的 base64 接近 6MB，超过 5MB 配额，
+     setItem 会抛 QuotaExceededError 被 save 吞掉 —— 表现为「加的打法一刷新就没了」。 */
+  const EMB = (typeof window !== "undefined" && window.__EMB__) || null;
+  const EMB_PREFIX = "emb:";
+
+  function packImgs(list) {
+    if (!EMB) return list;
+    return list.map(s => {
+      const e = EMB[s.id];
+      if (!e) return s;
+      const o = Object.assign({}, s);
+      if (s.img && s.img === e.i) o.img = EMB_PREFIX + s.id;
+      if (s.thumb && s.thumb === e.t) o.thumb = EMB_PREFIX + s.id;
+      return o;
+    });
+  }
+
+  function unpackImgs(list) {
+    if (!EMB) return list;
+    list.forEach(s => {
+      if (typeof s.img === "string" && s.img.indexOf(EMB_PREFIX) === 0) {
+        const e = EMB[s.img.slice(EMB_PREFIX.length)];
+        s.img = (e && e.i) || "";
+      }
+      if (typeof s.thumb === "string" && s.thumb.indexOf(EMB_PREFIX) === 0) {
+        const e = EMB[s.thumb.slice(EMB_PREFIX.length)];
+        s.thumb = (e && (e.t || e.i)) || "";
+      }
+    });
+    return list;
+  }
+
   function uid() {
     if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
     return "s_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
@@ -559,7 +596,7 @@
       { id: "p13", player: "明先生", name: "山鬼召唤流", req: ["sanfen", "jianmu"],       img: "img/p13.jpg", thumb: "img/p13t.jpg" },
       { id: "p14", player: "阿离",   name: "伞狄仁杰",   req: ["heluo"],                 img: "img/p14.jpg", thumb: "img/p14t.jpg" },
       { id: "p15", player: "阿离",   name: "伞猫",       req: ["heluo", "sanfen"],       img: "img/p15.jpg", thumb: "img/p15t.jpg" },
-      { id: "p16", player: "日落海", name: "泳池派对",   req: ["riluohai", "dahe", "zhulu"], img: "img/p16.jpg", thumb: "img/p16t.jpg" },
+      { id: "p16", player: "明先生", name: "泳池派对",   req: ["riluohai", "dahe", "zhulu"], img: "img/p16.jpg", thumb: "img/p16t.jpg" },
       { id: "p17", player: "小妲己", name: "药瓶流",     req: ["zhulu"],                 img: "img/p17.jpg", thumb: "img/p17t.jpg" }
     ];
   }
@@ -584,11 +621,18 @@
       const raw = localStorage.getItem(KEY);
       let list = [];
       if (raw) {
-        try { list = normalize(JSON.parse(raw)); } catch (_) { list = []; }
+        try { list = unpackImgs(normalize(JSON.parse(raw))); } catch (_) { list = []; }
       }
 
       /* 已经下发过的预设：升级时只补“新的”，不覆盖用户自己加的打法，
          也不会把用户主动删掉的预设又塞回来 */
+      /* 把老版本存下来的旧名字就地改掉（幂等，重复执行无副作用） */
+      let renamed = false;
+      list.forEach(it => {
+        const r = SEED_RENAMES[it.id];
+        if (r && it.player === r[0]) { it.player = r[1]; renamed = true; }
+      });
+
       let delivered = null;
       try {
         const s = localStorage.getItem(SEEDED_KEY);
@@ -607,6 +651,8 @@
       } else if (!raw) {
         list = seed();
         save(list);
+      } else if (renamed) {
+        save(list);
       }
 
       try {
@@ -615,14 +661,14 @@
       } catch (_) {}
       return list;
     } catch (e) {
-      return normalize(memoryOnly) || seed();
+      return (memoryOnly && unpackImgs(normalize(memoryOnly))) || seed();
     }
   }
 
   function save(list) {
     memoryOnly = list;
     try {
-      localStorage.setItem(KEY, JSON.stringify(list));
+      localStorage.setItem(KEY, JSON.stringify(packImgs(list)));
       return true;
     } catch (e) {
       return false;
@@ -1588,7 +1634,7 @@
   }
 
   function exportBackup() {
-    const payload = { app: "whattoplay", ver: SEED_VER, exportedAt: new Date().toISOString(), items: state.strategies };
+    const payload = { app: "whattoplay", ver: SEED_VER, exportedAt: new Date().toISOString(), items: unpackImgs(state.strategies.map(s => Object.assign({}, s))) };
     const text = JSON.stringify(payload);
     const name = backupName();
     // App 内（WebView）：WebView 不支持 a.download，交给原生弹「保存到」

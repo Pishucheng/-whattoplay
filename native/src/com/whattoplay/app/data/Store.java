@@ -25,7 +25,7 @@ public class Store {
     private static final String SP_NAME = "whattoplay";
     private static final String KEY_ITEMS = "items";
     private static final String KEY_SEEDVER = "seedver";
-    private static final String SEED_VER = "5";
+    private static final String SEED_VER = "6";
 
     private static Store INSTANCE;
 
@@ -103,7 +103,7 @@ public class Store {
         list.add(new Strategy("p13", "明先生", "山鬼召唤流", new String[]{"sanfen", "jianmu"}, "res:p13"));
         list.add(new Strategy("p14", "阿离", "伞狄仁杰", new String[]{"heluo"}, "res:p14"));
         list.add(new Strategy("p15", "阿离", "伞猫", new String[]{"heluo", "sanfen"}, "res:p15"));
-        list.add(new Strategy("p16", "日落海", "泳池派对", new String[]{"riluohai", "dahe", "zhulu"}, "res:p16"));
+        list.add(new Strategy("p16", "明先生", "泳池派对", new String[]{"riluohai", "dahe", "zhulu"}, "res:p16"));
         list.add(new Strategy("p17", "小妲己", "药瓶流", new String[]{"zhulu"}, "res:p17"));
         return list;
     }
@@ -118,6 +118,14 @@ public class Store {
             return fresh;
         }
         List<Strategy> list = parse(raw);
+        // 老版本存下来的旧名字就地改掉（幂等，用户自己改过的其它字段不动）
+        boolean renamed = false;
+        for (Strategy s : list) {
+            if ("p16".equals(s.id) && "日落海".equals(s.player)) {
+                s.player = "明先生";
+                renamed = true;
+            }
+        }
         String ver = sp.getString(KEY_SEEDVER, null);
         if (!SEED_VER.equals(ver)) {
             // 换了一批预设：只补缺的内置 id，用户自己加的、改过的一律不动
@@ -129,6 +137,9 @@ public class Store {
             items = list;
             persist();
             sp.edit().putString(KEY_SEEDVER, SEED_VER).apply();
+        } else if (renamed) {
+            items = list;
+            persist();
         }
         return list;
     }

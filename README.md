@@ -10,10 +10,10 @@
 
 安卓端有两个版本，功能一样，底层不同：
 
-| | 原生版 v2.5 | WebView 版 v1.6 |
+| | 原生版 v2.6 | WebView 版 v1.7 |
 |---|---|---|
 | 界面 | Java + 原生控件（和原版 App 同一套技术） | 网页装在 WebView 里 |
-| 体积 | 5.1MB | 4.7MB |
+| 体积 | 4.9MB | 4.5MB |
 | 双指缩放 | 首页/列表无缩放；**看大图页支持双指捏合、拖动、双击** | 页面整体缩放已禁用；看大图页同样支持捏合/双击（canvas 渲染，iOS 下不会黑白闪） |
 | 适合 | **推荐**，手感最接近老版 | 想随时改界面时更方便（改 HTML 即可） |
 
@@ -21,7 +21,7 @@
 
 ## 下载安装（安卓）
 
-**推荐装原生版** [`whattoplay-v2.5.apk`](./whattoplay-v2.5.apk)（约 5MB）。
+**推荐装原生版** [`whattoplay-v2.6.apk`](./whattoplay-v2.6.apk)（约 4.9MB）。
 
 1. 把 APK 传到安卓手机（微信文件传输助手、数据线、网盘都行）
 2. 点开安装，系统提示「未知来源」时允许一次
@@ -35,12 +35,14 @@
 
 | 版本 | 文件 | 说明 |
 |---|---|---|
-| **v2.5** | [whattoplay-v2.5.apk](./whattoplay-v2.5.apk) | 再增 4 套（阿离·伞狄仁杰、阿离·伞猫、日落海·泳池派对、小妲己·药瓶流），共 17 套 |
+| **v2.6** | [whattoplay-v2.6.apk](./whattoplay-v2.6.apk) | 「日落海·泳池派对」更名为「明先生·泳池派对」；修复内嵌版存不下数据（localStorage 5MB 配额） |
+| v2.5 | [whattoplay-v2.5.apk](./whattoplay-v2.5.apk) | 再增 4 套（阿离·伞狄仁杰、阿离·伞猫、日落海·泳池派对、小妲己·药瓶流），共 17 套 |
 | v2.4 | [whattoplay-v2.4.apk](./whattoplay-v2.4.apk) | 新增 4 套打法（班叔·奶瓶流、孙小宾·三分倒转、姜导·古币镜、明先生·山鬼召唤流），共 13 套 |
 | v2.3 | [whattoplay-v2.3.apk](./whattoplay-v2.3.apk) | 改名「这把玩什么阵容」；功能与 v2.2 相同 |
 | v2.2 | [whattoplay-v2.2.apk](./whattoplay-v2.2.apk) | 看大图支持双指捏合缩放、放大后拖动、双击快速放大/还原 |
 | v2.1 | [whattoplay-v2.1.apk](./whattoplay-v2.1.apk) | 修两个 bug：点「看看能玩什么」闪退、「＋ 新增打法」按钮白底白字看不见 |
 | v2.0 | [whattoplay-v2.0-native.apk](./whattoplay-v2.0-native.apk) | 原生重写：无 WebView、无页面缩放，界面参数照老版（92dp 格子、22dp 圆角、底部面板）；**点结果闪退** |
+| v1.7 | [whattoplay-v1.7.apk](./whattoplay-v1.7.apk) | WebView 版：改名 + 修复存储超限 |
 | v1.6 | [whattoplay-v1.6.apk](./whattoplay-v1.6.apk) | WebView 版同步 17 套打法 |
 | v1.5 | [whattoplay-v1.5.apk](./whattoplay-v1.5.apk) | WebView 版同步 13 套打法 |
 | v1.4 | [whattoplay-v1.4.apk](./whattoplay-v1.4.apk) | WebView 版改名「这把玩什么阵容」 |
@@ -98,7 +100,7 @@ https://aa068ae448eb2a44c.app.workbuddy.host/?sharecode=L6VPZFX7UQ
 | 明先生 | 山鬼召唤流 | 三分、建木 |
 | 阿离 | 伞狄仁杰 | 河洛 |
 | 阿离 | 伞猫 | 河洛、三分 |
-| 日落海 | 泳池派对 | 日落海、大河、逐鹿 |
+| 明先生 | 泳池派对 | 日落海、大河、逐鹿 |
 | 小妲己 | 药瓶流 | 逐鹿 |
 
 规则是「只要其中任意一个被禁，这套就不能玩」。「不能禁用的阵营」有三个的（班叔·奶瓶流），被禁掉任意一个就进「这把不能玩」。
@@ -111,6 +113,14 @@ https://aa068ae448eb2a44c.app.workbuddy.host/?sharecode=L6VPZFX7UQ
 | https://aa068ae448eb2a44c.app.workbuddy.host/?sharecode=L6VPZFX7UQ | WorkBuddy 平台托管 | 国内速度快；发布配置为 5 年有效期 |
 
 GitHub Pages 从 `docs/` 目录发布（`docs/` 内容与 `web/` 相同，改完网页记得两处都同步）。
+
+## 内嵌版为什么不把配图存进 localStorage
+
+单文件离线版（`这把玩什么阵容-离线版.html`）和 WebView 版把 17 张图 base64 内嵌在页面里。如果整份列表原样写进 `localStorage`，数据接近 6MB，超过浏览器 5MB 配额，`setItem` 抛 `QuotaExceededError` 被静默吞掉——表现就是「自己加的打法一刷新就没了」。
+
+现在配图集中放在页面里的 `window.__EMB__` 表，`localStorage` 里只存 `emb:p16` 这样的短标记，整份数据约 2KB；读取时再和 `__EMB__` 对上。导出备份时会把标记还原成真图，换手机导入后配图照旧。
+
+改完网页重新生成单文件版：`python3 web/build_offline.py`（要求 `img/` 里 1000px 大图齐全）。
 
 ## 怎么用
 
@@ -136,7 +146,7 @@ GitHub Pages 从 `docs/` 目录发布（`docs/` 内容与 `web/` 相同，改完
 ## 仓库结构
 
 ```
-whattoplay-v2.5.apk          原生版安装包（推荐）
+whattoplay-v2.6.apk          原生版安装包（推荐）
 native/                      原生版工程：Java + XML 布局，无 WebView
   src/com/whattoplay/app/    MainActivity / ManageActivity / ResultSheet /
                              StrategyEditDialog / ViewerActivity / FlowLayout
@@ -144,7 +154,7 @@ native/                      原生版工程：Java + XML 布局，无 WebView
   res/layout/                9 个布局文件，参数对齐原版 App
   res/drawable-nodpi/        9 张大图 + 9 张缩略图
   build.sh                   一条命令出包
-whattoplay-v1.6.apk          WebView 版安装包
+whattoplay-v1.7.apk          WebView 版安装包
 android/               原生工程（WebView 壳，把网页打包进 assets）
   AndroidManifest.xml   包名 com.whattoplay.app，版本 1.2，minSdk 21 / target 34
   src/                  MainActivity.java（唯一的 Java 文件）
