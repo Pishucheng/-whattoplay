@@ -3,17 +3,17 @@
 一个离线的「对局禁选查询」小工具：先选出这一局被禁掉的两个阵营，再列出还能玩的打法，并附上每套打法的配图。
 
 - **不联网、不申请权限、不收集任何信息**，所有数据只存在手机本地
-- 内置 9 套打法（名称取自配图标题，第二行是「不能禁用的阵营」）
+- 内置 13 套打法（名称取自配图标题，第二行是「不能禁用的阵营」）
 - 支持自己新增打法、选配图、点开看大图，以及跨设备导出/导入备份
 
 ## 两种实现
 
 安卓端有两个版本，功能一样，底层不同：
 
-| | 原生版 v2.3 | WebView 版 v1.4 |
+| | 原生版 v2.4 | WebView 版 v1.5 |
 |---|---|---|
 | 界面 | Java + 原生控件（和原版 App 同一套技术） | 网页装在 WebView 里 |
-| 体积 | 1.8MB | 3.4MB |
+| 体积 | 3.5MB | 3.5MB |
 | 双指缩放 | 首页/列表无缩放；**看大图页支持双指捏合、拖动、双击** | 页面整体缩放已禁用；看大图页同样支持捏合/双击（canvas 渲染，iOS 下不会黑白闪） |
 | 适合 | **推荐**，手感最接近老版 | 想随时改界面时更方便（改 HTML 即可） |
 
@@ -21,7 +21,7 @@
 
 ## 下载安装（安卓）
 
-**推荐装原生版** [`whattoplay-v2.3.apk`](./whattoplay-v2.3.apk)（约 1.8MB）。
+**推荐装原生版** [`whattoplay-v2.4.apk`](./whattoplay-v2.4.apk)（约 3.5MB）。
 
 1. 把 APK 传到安卓手机（微信文件传输助手、数据线、网盘都行）
 2. 点开安装，系统提示「未知来源」时允许一次
@@ -31,14 +31,16 @@
 
 ### 历史版本
 
-所有包签名相同，可以互相覆盖安装。注意 **v2.0 起是原生实现，和 WebView 版的数据不互通**（切换后按内置 9 套重新开始，自己的打法用「导出/导入备份」搬过去）。
+所有包签名相同，可以互相覆盖安装。注意 **v2.0 起是原生实现，和 WebView 版的数据不互通**（切换后按内置 13 套重新开始，自己的打法用「导出/导入备份」搬过去）。
 
 | 版本 | 文件 | 说明 |
 |---|---|---|
-| **v2.3** | [whattoplay-v2.3.apk](./whattoplay-v2.3.apk) | 改名「这把玩什么阵容」；功能与 v2.2 相同 |
+| **v2.4** | [whattoplay-v2.4.apk](./whattoplay-v2.4.apk) | 新增 4 套打法（班叔·奶瓶流、孙小宾·三分倒转、姜导·古币镜、明先生·山鬼召唤流），共 13 套 |
+| v2.3 | [whattoplay-v2.3.apk](./whattoplay-v2.3.apk) | 改名「这把玩什么阵容」；功能与 v2.2 相同 |
 | v2.2 | [whattoplay-v2.2.apk](./whattoplay-v2.2.apk) | 看大图支持双指捏合缩放、放大后拖动、双击快速放大/还原 |
 | v2.1 | [whattoplay-v2.1.apk](./whattoplay-v2.1.apk) | 修两个 bug：点「看看能玩什么」闪退、「＋ 新增打法」按钮白底白字看不见 |
 | v2.0 | [whattoplay-v2.0-native.apk](./whattoplay-v2.0-native.apk) | 原生重写：无 WebView、无页面缩放，界面参数照老版（92dp 格子、22dp 圆角、底部面板）；**点结果闪退** |
+| v1.5 | [whattoplay-v1.5.apk](./whattoplay-v1.5.apk) | WebView 版同步 13 套打法 |
 | v1.4 | [whattoplay-v1.4.apk](./whattoplay-v1.4.apk) | WebView 版改名「这把玩什么阵容」 |
 | v1.3 | [whattoplay-v1.3.apk](./whattoplay-v1.3.apk) | WebView 版：关闭双指缩放；选图、导入、导出均正常 |
 | v1.2 | [whattoplay-v1.2.apk](./whattoplay-v1.2.apk) | 修复「添加图片 / 导入备份」点不开文件选择；App 内可正常导出备份 |
@@ -75,6 +77,26 @@ https://aa068ae448eb2a44c.app.workbuddy.host/?sharecode=L6VPZFX7UQ
 
 详见 [`miniprogram/README.md`](./miniprogram/README.md)。
 
+## 内置打法（13 套）
+
+| 棋手 | 打法 | 不能禁用的阵营 |
+|---|---|---|
+| 庄小鱼 | 无阵营 | — |
+| 班叔 | 万爆守约 | 河洛、日落海 |
+| 昭君 | 九五至尊 | 三分、大河 |
+| 班叔 | 药瓶流 | 逐鹿 |
+| 太乙 | 盘古坐飞机 | 建木 |
+| 姜导 | 激发周瑜 | 三分、大河 |
+| 嫦小娥 | 建木双C | 建木 |
+| 阿离 | 伞妲己 | 河洛、建木 |
+| 香香 | 低价建木 | 建木 |
+| 班叔 | 奶瓶流 | 三分、逐鹿、大河 |
+| 孙小宾 | 三分倒转 | 三分、日落海 |
+| 姜导 | 古币镜 | 河洛、逐鹿 |
+| 明先生 | 山鬼召唤流 | 三分、建木 |
+
+规则是「只要其中任意一个被禁，这套就不能玩」。「不能禁用的阵营」有三个的（班叔·奶瓶流），被禁掉任意一个就进「这把不能玩」。
+
 ## 怎么用
 
 1. 首页点选两个被禁的阵营（也可以只选一个）
@@ -86,7 +108,7 @@ https://aa068ae448eb2a44c.app.workbuddy.host/?sharecode=L6VPZFX7UQ
 
 - 新增时可以勾选「不能禁用的阵营」，并加一张配图（会自动压缩后存在本机）
 - **导出备份 / 导入备份**：导出一个 `.json`，换手机时导入即可，图片一起带走
-- 内置的 9 套在导入时不会被覆盖，避免网页版（相对路径）和离线版（内嵌图）互相覆盖导致裂图
+- 内置的 13 套在导入时不会被覆盖，避免网页版（相对路径）和离线版（内嵌图）互相覆盖导致裂图
 
 ## 数据存在哪
 
@@ -99,7 +121,7 @@ https://aa068ae448eb2a44c.app.workbuddy.host/?sharecode=L6VPZFX7UQ
 ## 仓库结构
 
 ```
-whattoplay-v2.3.apk          原生版安装包（推荐）
+whattoplay-v2.4.apk          原生版安装包（推荐）
 native/                      原生版工程：Java + XML 布局，无 WebView
   src/com/whattoplay/app/    MainActivity / ManageActivity / ResultSheet /
                              StrategyEditDialog / ViewerActivity / FlowLayout
@@ -107,7 +129,7 @@ native/                      原生版工程：Java + XML 布局，无 WebView
   res/layout/                9 个布局文件，参数对齐原版 App
   res/drawable-nodpi/        9 张大图 + 9 张缩略图
   build.sh                   一条命令出包
-whattoplay-v1.4.apk          WebView 版安装包
+whattoplay-v1.5.apk          WebView 版安装包
 android/               原生工程（WebView 壳，把网页打包进 assets）
   AndroidManifest.xml   包名 com.whattoplay.app，版本 1.2，minSdk 21 / target 34
   src/                  MainActivity.java（唯一的 Java 文件）
@@ -117,13 +139,13 @@ android/               原生工程（WebView 壳，把网页打包进 assets）
   keystore.jks          自签名证书（口令 whattoplay），用于保持覆盖安装
 web/                    网页源码，便于改完重新打包
   index.html
-  img/                  9 套打法的配图（1000px 大图 + 240px 缩略图）
+  img/                  13 套打法的配图（1000px 大图 + 240px 缩略图）
 miniprogram/            微信小程序版（微信开发者工具导入即可）
   app.js / app.json / app.wxss
   pages/index/          首页：选 2 个被禁阵营 → 结果面板
   pages/manage/         我的打法：增删改、选图
   utils/data.js         阵营、内置打法、存储、筛选逻辑
-  images/               内置 9 套配图（720px，共约 1.4MB）
+  images/               内置 9 套配图（720px，共约 1.4MB；小程序已停用，未跟进新增打法）
 ```
 
 ## 自己构建

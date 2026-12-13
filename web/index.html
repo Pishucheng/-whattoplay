@@ -502,9 +502,9 @@
   const KEY = "whattoplay.strategies.v1";
   const SEED_KEY = "whattoplay.seedver";
   const SEEDED_KEY = "whattoplay.seeded";
-  const SEED_VER = "3";
-  /* 上一版（2）下发过的预设 id，用于升级时判断“哪些是新加的” */
-  const PREV_SEED_IDS = ["p1", "p2", "p3", "p4", "p5"];
+  const SEED_VER = "4";
+  /* 上一版（3）下发过的预设 id，用于升级时判断“哪些是新加的” */
+  const PREV_SEED_IDS = ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9"];
 
   const $ = (sel, root = document) => root.querySelector(sel);
 
@@ -552,7 +552,11 @@
       { id: "p6", player: "姜导",   name: "激发周瑜",   req: ["sanfen", "dahe"],        img: "img/p6.jpg", thumb: "img/p6t.jpg" },
       { id: "p7", player: "嫦小娥", name: "建木双C",    req: ["jianmu"],                img: "img/p7.jpg", thumb: "img/p7t.jpg" },
       { id: "p8", player: "阿离",   name: "伞妲己",     req: ["heluo", "jianmu"],       img: "img/p8.jpg", thumb: "img/p8t.jpg" },
-      { id: "p9", player: "香香",   name: "低价建木",   req: ["jianmu"],                img: "img/p9.jpg", thumb: "img/p9t.jpg" }
+      { id: "p9", player: "香香",   name: "低价建木",   req: ["jianmu"],                img: "img/p9.jpg", thumb: "img/p9t.jpg" },
+      { id: "p10", player: "班叔",   name: "奶瓶流",     req: ["sanfen", "zhulu", "dahe"], img: "img/p10.jpg", thumb: "img/p10t.jpg" },
+      { id: "p11", player: "孙小宾", name: "三分倒转",   req: ["sanfen", "riluohai"],    img: "img/p11.jpg", thumb: "img/p11t.jpg" },
+      { id: "p12", player: "姜导",   name: "古币镜",     req: ["heluo", "zhulu"],        img: "img/p12.jpg", thumb: "img/p12t.jpg" },
+      { id: "p13", player: "明先生", name: "山鬼召唤流", req: ["sanfen", "jianmu"],       img: "img/p13.jpg", thumb: "img/p13t.jpg" }
     ];
   }
 

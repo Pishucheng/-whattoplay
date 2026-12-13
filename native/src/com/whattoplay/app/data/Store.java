@@ -25,7 +25,7 @@ public class Store {
     private static final String SP_NAME = "whattoplay";
     private static final String KEY_ITEMS = "items";
     private static final String KEY_SEEDVER = "seedver";
-    private static final String SEED_VER = "3";
+    private static final String SEED_VER = "4";
 
     private static Store INSTANCE;
 
@@ -97,6 +97,10 @@ public class Store {
         list.add(new Strategy("p7", "嫦小娥", "建木双C", new String[]{"jianmu"}, "res:p7"));
         list.add(new Strategy("p8", "阿离", "伞妲己", new String[]{"heluo", "jianmu"}, "res:p8"));
         list.add(new Strategy("p9", "香香", "低价建木", new String[]{"jianmu"}, "res:p9"));
+        list.add(new Strategy("p10", "班叔", "奶瓶流", new String[]{"sanfen", "zhulu", "dahe"}, "res:p10"));
+        list.add(new Strategy("p11", "孙小宾", "三分倒转", new String[]{"sanfen", "riluohai"}, "res:p11"));
+        list.add(new Strategy("p12", "姜导", "古币镜", new String[]{"heluo", "zhulu"}, "res:p12"));
+        list.add(new Strategy("p13", "明先生", "山鬼召唤流", new String[]{"sanfen", "jianmu"}, "res:p13"));
         return list;
     }
 
