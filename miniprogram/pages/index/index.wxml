@@ -1,0 +1,81 @@
+<view class="page" style="padding-top:{{topPad}}px;">
+
+  <!-- 顶部 -->
+  <view class="topbar">
+    <view class="titles">
+      <view class="h1">这把玩什么阵容</view>
+      <view class="sub">选出本场被禁的两个阵营</view>
+    </view>
+    <view class="btn-manage" hover-class="pressed" hover-stay-time="80" bindtap="goManage">我的打法</view>
+  </view>
+
+  <!-- 阵营宫格 -->
+  <view class="grid-wrap">
+    <view class="grid">
+      <view
+        wx:for="{{factions}}"
+        wx:key="id"
+        class="faction c-{{item.id}} {{onMap[item.id] ? 'is-on' : ''}}"
+        hover-class="card-down"
+        hover-stay-time="80"
+        data-id="{{item.id}}"
+        bindtap="onToggle">
+        <text class="fname">{{item.label}}</text>
+        <view class="check">✓</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 确定 -->
+  <view
+    class="btn-confirm {{canConfirm ? 'is-ready' : ''}}"
+    hover-class="{{canConfirm ? 'confirm-down' : 'none'}}"
+    hover-stay-time="80"
+    bindtap="onConfirm">确定</view>
+</view>
+
+<!-- 结果面板 -->
+<view class="overlay" wx:if="{{sheetMounted}}">
+  <view class="backdrop {{sheetOpen ? 'on' : ''}}" bindtap="closeSheet"></view>
+  <view class="sheet {{sheetOpen ? 'up' : ''}}" style="{{dragStyle}}">
+    <view class="sheet-head"
+          bindtouchstart="onDragStart"
+          bindtouchmove="onDragMove"
+          bindtouchend="onDragEnd"
+          bindtouchcancel="onDragEnd">
+      <view class="handle"></view>
+      <view class="kicker">本场被禁</view>
+      <view class="chips">
+        <view wx:for="{{bannedChips}}" wx:key="id" class="chip c-{{item.id}}">{{item.label}}</view>
+      </view>
+    </view>
+
+    <scroll-view class="sheet-scroll" scroll-y enhanced show-scrollbar="{{false}}" style="{{scrollH ? 'height:' + scrollH + 'px;' : ''}}">
+      <view class="sheet-inner" id="sheetInner">
+      <view class="sect" wx:if="{{playables.length}}">这把可以玩</view>
+      <view class="hint" wx:if="{{!playables.length}}">这把没有可玩的阵容，随便玩玩吧</view>
+
+      <view class="playable {{item.img ? 'has-img' : ''}}" wx:for="{{playables}}" wx:key="id"
+            style="animation-delay:{{index * 55}}ms"
+            data-img="{{item.img}}" bindtap="onPreviewImg">
+        <view class="pbody">
+          <view class="pname">{{item.name}}</view>
+          <view class="chips sm" wx:if="{{item.chips.length}}">
+            <view wx:for="{{item.chips}}" wx:for-item="c" wx:key="id" class="chip c-{{c.id}}">{{c.label}}</view>
+          </view>
+          <view class="peek" wx:if="{{item.img}}">点开看配图 ›</view>
+        </view>
+        <image wx:if="{{item.img}}" class="pthumb" src="{{item.img}}" mode="aspectFill"></image>
+      </view>
+
+      <view class="sect" wx:if="{{blockeds.length}}" style="margin-top:28rpx;">这把不能玩</view>
+      <view class="blocked" wx:for="{{blockeds}}" wx:key="id">
+        <view class="bname">{{item.name}}</view>
+        <view class="reason">{{item.reason}}</view>
+      </view>
+      </view>
+    </scroll-view>
+
+    <view class="btn-reselect" hover-class="pressed" hover-stay-time="80" bindtap="reselect">重新选择</view>
+  </view>
+</view>

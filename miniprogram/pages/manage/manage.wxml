@@ -1,0 +1,110 @@
+<view class="page" style="padding-top:{{topPad}}px;">
+
+  <view class="mhead">
+    <view class="btn-back" hover-class="pressed" hover-stay-time="80" bindtap="goBack">‹ 返回</view>
+    <view class="mtitle">我的打法</view>
+  </view>
+
+  <scroll-view class="mlist" scroll-y enhanced show-scrollbar="{{false}}">
+    <view class="strategy" wx:for="{{list}}" wx:key="id" style="animation-delay:{{index * 45}}ms">
+      <view class="srow">
+        <image wx:if="{{item.img}}" class="sthumb" src="{{item.img}}" mode="aspectFill"
+               data-img="{{item.img}}" catchtap="onPreview"></image>
+        <view class="sname">{{item.name}}</view>
+        <view class="act edit" hover-class="pressed" hover-stay-time="80" data-id="{{item.id}}" catchtap="onEdit">编辑</view>
+        <view class="act del" hover-class="pressed" hover-stay-time="80" data-id="{{item.id}}" catchtap="onDel">删除</view>
+      </view>
+      <view class="chips sm" wx:if="{{item.chips.length}}">
+        <view wx:for="{{item.chips}}" wx:for-item="c" wx:key="id" class="chip c-{{c.id}}">{{c.label}}</view>
+      </view>
+      <view class="noreq" wx:if="{{!item.chips.length}}">无阵营限制，怎么禁都能玩</view>
+    </view>
+
+    <view class="empty" wx:if="{{!list.length}}">还没有打法，点下面「新增打法」建一套吧</view>
+  </scroll-view>
+
+  <view class="btn-add" hover-class="pressed" hover-stay-time="80" bindtap="openAdd">＋ 新增打法</view>
+</view>
+
+<!-- 新增 / 编辑 -->
+<view class="overlay" wx:if="{{dialogOpen}}">
+  <view class="backdrop on" bindtap="closeDialog"></view>
+  <view class="dialog-align">
+    <view class="card-dialog">
+      <view class="dtitle">{{dialogTitle}}</view>
+
+      <view class="field">
+        <input
+          class="input {{playerErr ? 'input-err' : ''}}"
+          value="{{player}}"
+          placeholder="棋手名，如：小妲己"
+          placeholder-class="ph"
+          maxlength="24"
+          cursor-spacing="24"
+          bindinput="onPlayerInput" />
+        <view class="err" wx:if="{{playerErr}}">填一下棋手名</view>
+      </view>
+
+      <view class="field">
+        <input
+          class="input {{nameErr ? 'input-err' : ''}}"
+          value="{{name}}"
+          placeholder="流派打法名，如：建木倒转"
+          placeholder-class="ph"
+          maxlength="24"
+          cursor-spacing="24"
+          bindinput="onNameInput" />
+        <view class="err" wx:if="{{nameErr}}">填一下打法名</view>
+      </view>
+
+      <view class="flabel">不能禁用的阵营（可不选）</view>
+
+      <view class="req-grid">
+        <view
+          wx:for="{{factions}}"
+          wx:key="id"
+          class="req c-{{item.id}} {{reqMap[item.id] ? 'is-on' : ''}}"
+          hover-class="req-down"
+          hover-stay-time="80"
+          data-id="{{item.id}}"
+          bindtap="onReq">{{item.label}}</view>
+      </view>
+
+      <view class="flabel">配图（可不加）</view>
+
+      <view class="img-field">
+        <view wx:if="{{!pendingImg}}" class="img-pick" hover-class="pressed" hover-stay-time="80" bindtap="onPickImage">
+          <text class="plus">＋</text><text>添加图片</text>
+        </view>
+        <view wx:else class="img-preview">
+          <image class="thumb" src="{{pendingImg}}" mode="aspectFill"
+                 data-img="{{pendingImg}}" bindtap="onPreview"></image>
+          <view class="img-actions">
+            <view class="img-act" hover-class="pressed" hover-stay-time="80" bindtap="onPickImage">更换图片</view>
+            <view class="img-act warn" hover-class="pressed" hover-stay-time="80" bindtap="onRemoveImage">移除</view>
+          </view>
+        </view>
+      </view>
+
+      <view class="drow">
+        <view class="dbtn cancel" hover-class="pressed" hover-stay-time="80" bindtap="closeDialog">取消</view>
+        <view class="dbtn save" hover-class="pressed" hover-stay-time="80" bindtap="onSave">保存</view>
+      </view>
+    </view>
+  </view>
+</view>
+
+<!-- 删除确认 -->
+<view class="overlay" wx:if="{{confirmOpen}}">
+  <view class="backdrop on" bindtap="closeConfirm"></view>
+  <view class="dialog-align">
+    <view class="card-dialog">
+      <view class="dtitle">删除打法</view>
+      <view class="dmsg">{{confirmText}}</view>
+      <view class="drow">
+        <view class="dbtn cancel" hover-class="pressed" hover-stay-time="80" bindtap="closeConfirm">取消</view>
+        <view class="dbtn danger" hover-class="pressed" hover-stay-time="80" bindtap="onDelete">删除</view>
+      </view>
+    </view>
+  </view>
+</view>
