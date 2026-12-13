@@ -1,0 +1,1775 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>这把玩什么阵容</title>
+<meta name="theme-color" content="#FAF6F0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="这把玩什么阵容">
+<meta name="format-detection" content="telephone=no">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 108 108'%3E%3Crect width='108' height='108' rx='24' fill='%23FAF6F0'/%3E%3Cpath d='M37 30h18a7 7 0 0 1 7 7v18a7 7 0 0 1-7 7H37a7 7 0 0 1-7-7V37a7 7 0 0 1 7-7z' fill='%23FFF6EC' stroke='%23E8965A' stroke-width='2'/%3E%3Cpath d='M53 46h18a7 7 0 0 1 7 7v18a7 7 0 0 1-7 7H53a7 7 0 0 1-7-7V53a7 7 0 0 1 7-7z' fill='%236C9BC5'/%3E%3Cpath d='M55.5 62l5 5 8.5-9.5' fill='none' stroke='%23FFF6EC' stroke-width='3.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<style>
+  :root{
+    --bg:#FAF6F0;
+    --surface:#FFFFFF;
+    --text:#33302B;
+    --text2:#8A8378;
+    --accent:#E8965A;
+    --on-accent:#FFFFFF;
+    --ring:#3A2D20;
+    --chip-text:#3A2D20;
+    --danger:#C4685F;
+    --disabled-bg:#E5DFD6;
+    --disabled-text:#B4AC9F;
+    --handle:#DAD2C6;
+    --input:#F1ECE4;
+    --spring:cubic-bezier(.34,1.4,.64,1);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;height:100%;}
+  body{
+    background:var(--bg);color:var(--text);
+    font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+    -webkit-font-smoothing:antialiased;
+    overscroll-behavior:none;
+  }
+  button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;touch-action:manipulation;}
+  button,.faction{
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  }
+  input{-webkit-user-select:text;user-select:text;}
+  #app{position:fixed;inset:0;overflow:hidden;background:var(--bg);}
+
+  /* ---------- 主界面 ---------- */
+  .screen{position:absolute;inset:0;display:flex;flex-direction:column;}
+  #viewMain{
+    padding:calc(env(safe-area-inset-top) + 22px) 20px calc(env(safe-area-inset-bottom) + 16px);
+    background:var(--bg);
+  }
+  .topbar{display:flex;align-items:center;gap:12px;flex:0 0 auto;}
+  .titles{flex:1;min-width:0;}
+  h1{margin:0;font-size:24px;line-height:1.2;font-weight:700;letter-spacing:.01em;}
+  .sub{margin-top:4px;font-size:13px;color:var(--text2);}
+  .btn-manage{
+    flex:0 0 auto;height:48px;min-width:48px;padding:0 14px;border-radius:18px;
+    background:var(--surface);font-size:13px;font-weight:700;
+    box-shadow:0 1px 0 rgba(58,45,32,.04);
+  }
+
+  .grid-wrap{flex:1 1 auto;display:flex;align-items:center;min-height:0;padding:8px 0;}
+  .grid{
+    width:100%;display:grid;grid-template-columns:1fr 1fr;gap:12px;padding:0 6px;
+  }
+  .faction{
+    position:relative;height:92px;border-radius:22px;
+    display:flex;align-items:center;justify-content:center;
+    border:3px solid transparent;
+    background:var(--card);
+    opacity:.62;
+    transition:opacity .2s ease,border-color .2s ease,transform .38s var(--spring);
+    will-change:transform,opacity;
+  }
+  .faction .fname{font-size:17px;font-weight:700;color:var(--chip-text);line-height:1;}
+  .faction .check{
+    position:absolute;top:10px;right:10px;
+    font-size:12px;font-weight:700;line-height:1.2;
+    padding:2px 6px;border-radius:6px;
+    color:var(--bg);background:var(--ring);
+    opacity:0;transform:scale(.3);
+    transition:opacity .16s ease,transform .42s var(--spring);
+  }
+  .faction.is-on{opacity:1;border-color:var(--ring);}
+  .faction.is-on .check{opacity:1;transform:scale(1);}
+  .faction.is-down{transform:scale(.955);transition-duration:.1s;}
+  .f-sf{--card:#E8965A}.f-jm{--card:#9B7EC8}.f-dh{--card:#6FAE7C}
+  .f-zl{--card:#A98467}.f-rl{--card:#6C9BC5}.f-hl{--card:#D07A7A}
+  @media (prefers-color-scheme: dark){
+    .f-sf{--card:#C97F4A}.f-jm{--card:#8A6DB8}.f-dh{--card:#5E9A6C}
+    .f-zl{--card:#94715A}.f-rl{--card:#5B87B2}.f-hl{--card:#B96A6A}
+  }
+
+  .btn-confirm{
+    flex:0 0 auto;height:56px;border-radius:18px;
+    font-size:17px;font-weight:700;color:var(--disabled-text);
+    background:var(--disabled-bg);
+    transition:background-color .22s ease,color .22s ease,transform .38s var(--spring);
+    will-change:transform;
+  }
+  .btn-confirm.is-ready{background:var(--accent);color:var(--on-accent);}
+  .btn-confirm.is-down{transform:scale(.972);transition-duration:.1s;}
+
+  /* ---------- 我的打法 ---------- */
+  #viewManage{
+    background:var(--bg);
+    padding:calc(env(safe-area-inset-top) + 8px) 20px calc(env(safe-area-inset-bottom) + 16px);
+    transform:translateX(100%);
+    transition:transform .32s cubic-bezier(.32,.72,0,1);
+    will-change:transform;
+    visibility:hidden;
+    background:var(--bg);
+  }
+  #viewManage.is-open{transform:translateX(0);visibility:visible;}
+  .mhead{display:flex;align-items:center;gap:2px;flex:0 0 auto;}
+  .btn-back{
+    height:48px;min-width:48px;padding-right:12px;font-size:15px;color:var(--text2);
+    display:flex;align-items:center;
+  }
+  .mtitle{font-size:20px;font-weight:700;}
+  .mlist{
+    flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    margin-top:8px;padding-bottom:2px;overscroll-behavior:contain;
+  }
+  .btn-add{
+    flex:0 0 auto;height:52px;border-radius:16px;margin-top:12px;
+    background:var(--accent);color:var(--on-accent);font-size:16px;font-weight:700;
+    transition:transform .38s var(--spring);
+  }
+  .btn-add.is-down{transform:scale(.972);transition-duration:.1s;}
+  .io-row{flex:0 0 auto;display:flex;gap:10px;margin-top:10px;}
+  /* 导入同样是 <label> 原生触发，补上按钮的居中布局 */
+  label.btn-io{display:flex;align-items:center;justify-content:center;cursor:pointer;}
+  .btn-io{
+    flex:1;height:46px;border-radius:14px;background:var(--surface);
+    font-size:14px;font-weight:600;color:var(--text);
+    box-shadow:0 1px 0 rgba(58,45,32,.05);
+    transition:transform .38s var(--spring);
+  }
+  .btn-io.is-down{transform:scale(.972);transition-duration:.1s;}
+  .io-tip{flex:0 0 auto;margin:8px 2px 0;font-size:12px;line-height:1.5;color:var(--text2);text-align:center;}
+  .empty-state{font-size:14px;color:var(--text2);padding:24px 0;line-height:1.6;}
+
+  .strategy{
+    background:var(--surface);border-radius:18px;
+    padding:6px 6px 14px 14px;margin-bottom:10px;
+    animation:rise .28s cubic-bezier(.2,.8,.3,1) both;
+  }
+  .srow{display:flex;align-items:center;gap:2px;}
+  .sname{
+    flex:1;min-width:0;font-size:16px;font-weight:700;margin-top:8px;
+    overflow:hidden;word-break:break-word;
+    display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;
+  }
+  .act{
+    height:48px;min-width:48px;padding:0 8px;font-size:13px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;border-radius:12px;
+    transition:opacity .2s ease;
+  }
+  .act.edit{color:var(--accent);}
+  .act.del{color:var(--danger);}
+  .chips{display:flex;flex-wrap:wrap;align-items:flex-start;margin-top:8px;}
+  .strategy .chips{margin-top:2px;margin-right:8px;}
+  .chip{
+    font-size:13px;line-height:1.25;color:var(--chip-text);background:var(--card);
+    padding:6px 12px;border-radius:9px;margin:0 6px 4px 0;white-space:nowrap;
+  }
+  .chips.sm .chip{font-size:11px;padding:3px 8px;border-radius:7px;}
+  .noreq{font-size:12px;color:var(--text2);margin-top:2px;display:none;}
+  .strategy.no-req .noreq{display:block;}
+
+  /* ---------- 遮罩 / 底部面板 ---------- */
+  .overlay{position:fixed;inset:0;z-index:40;}
+  .overlay[hidden]{display:none;}
+  .backdrop{position:absolute;inset:0;background:rgba(0,0,0,.45);opacity:0;transition:opacity .22s ease;}
+  .overlay.is-open .backdrop{opacity:1;}
+
+  .sheet{
+    position:absolute;left:0;right:0;bottom:0;
+    max-height:82vh;max-height:82dvh;
+    display:flex;flex-direction:column;
+    background:var(--bg);
+    border-radius:26px 26px 0 0;
+    padding:12px 20px calc(20px + env(safe-area-inset-bottom));
+    transform:translateY(100%);
+    transition:transform .42s cubic-bezier(.22,1.02,.36,1);
+    will-change:transform;
+  }
+  .overlay.is-open .sheet{transform:translateY(0);}
+  .handle{width:44px;height:5px;border-radius:3px;background:var(--handle);margin:0 auto;}
+  .sheet-head{touch-action:none;padding-bottom:2px;}
+  .kicker{font-size:13px;color:var(--text2);margin-top:14px;}
+  .sheet-head .chips{margin-top:8px;}
+  .sheet-scroll{
+    flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    margin-top:16px;overscroll-behavior:contain;
+  }
+  .sect{font-size:15px;font-weight:700;margin-top:14px;}
+  .sect:first-child{margin-top:0;}
+  .hint{
+    background:var(--surface);border-radius:18px;padding:14px;
+    font-size:14px;color:var(--text2);line-height:1.5;margin-top:10px;
+  }
+  .playable{
+    background:var(--surface);border-radius:18px;padding:14px;margin-top:10px;
+    animation:rise .26s cubic-bezier(.2,.8,.3,1) both;
+  }
+  .playable .pname{font-size:16px;font-weight:700;line-height:1.3;}
+  .playable .chips{margin-top:8px;}
+  .blocked{
+    background:var(--surface);border-radius:18px;padding:14px;margin-top:10px;
+    opacity:0;animation:fade .24s ease both;
+  }
+  .blocked .bname{font-size:15px;font-weight:700;line-height:1.3;}
+  .blocked .reason{font-size:13px;color:var(--text2);margin-top:6px;}
+  .btn-reselect{
+    flex:0 0 auto;height:52px;border-radius:18px;margin-top:16px;
+    background:var(--surface);font-size:16px;font-weight:700;color:var(--text);
+    transition:transform .38s var(--spring);
+  }
+  .btn-reselect.is-down{transform:scale(.975);transition-duration:.1s;}
+
+  @keyframes rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+  @keyframes fade{from{opacity:0}to{opacity:.55}}
+
+  /* ---------- 弹窗 ---------- */
+  #dialogWrap,#confirmWrap{z-index:50;}
+  .dialog-align{
+    position:absolute;inset:0;display:flex;align-items:flex-start;justify-content:center;
+    padding:16px 24px;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  }
+  .card-dialog{
+    width:100%;max-width:420px;background:var(--surface);border-radius:18px;padding:20px;
+    margin:auto;animation:pop .26s cubic-bezier(.2,.9,.3,1.04) both;
+  }
+  @keyframes pop{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+  .dtitle{font-size:18px;font-weight:700;}
+  .field{margin-top:10px;}
+  .field:first-of-type{margin-top:16px;}
+  .input{
+    width:100%;height:48px;border:1.5px solid transparent;border-radius:14px;
+    background:var(--input);padding:0 12px;font-size:16px;color:var(--text);
+    outline:none;transition:border-color .18s ease,background-color .18s ease;
+    -webkit-appearance:none;appearance:none;
+  }
+  .input::placeholder{color:var(--disabled-text);}
+  .input:focus{border-color:rgba(232,150,90,.55);}
+  .field.has-error .input{border-color:var(--danger);}
+  .err{display:none;font-size:12px;color:var(--danger);margin-top:6px;}
+  .field.has-error .err{display:block;}
+  .flabel{font-size:13px;color:var(--text2);margin-top:14px;}
+  .req-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;}
+  .req{
+    height:48px;border-radius:14px;background:var(--card);color:var(--chip-text);
+    font-size:14px;font-weight:500;opacity:.5;
+    transition:opacity .18s ease,box-shadow .18s ease,transform .38s var(--spring);
+  }
+  .req.is-on{opacity:1;box-shadow:inset 0 0 0 2px var(--ring);}
+  .req.is-down{transform:scale(.96);transition-duration:.1s;}
+  .drow{display:flex;gap:10px;margin-top:18px;}
+  .dbtn{
+    flex:1;height:48px;border-radius:14px;font-size:15px;
+    display:flex;align-items:center;justify-content:center;
+    transition:transform .38s var(--spring);
+  }
+  .dbtn.is-down{transform:scale(.97);transition-duration:.1s;}
+  .dbtn.cancel{background:var(--input);color:var(--text2);}
+  .dbtn.save{background:var(--accent);color:var(--on-accent);font-weight:700;}
+  .dmsg{font-size:14px;color:var(--text2);line-height:1.6;margin-top:10px;}
+  .dbtn.danger{background:var(--danger);color:#fff;font-weight:700;}
+
+  /* ---------- 配图 ---------- */
+  .img-field{margin-top:8px;}
+  .img-pick{
+    width:100%;height:72px;border-radius:14px;background:var(--input);
+    border:1.5px dashed var(--handle);color:var(--text2);font-size:14px;
+    display:flex;align-items:center;justify-content:center;gap:6px;
+    transition:transform .38s var(--spring);
+  }
+  .img-pick .plus{font-size:18px;line-height:1;color:var(--accent);}
+  .img-pick.is-down{transform:scale(.98);transition-duration:.1s;}
+  .img-preview{display:flex;align-items:center;gap:12px;}
+  .thumb{
+    width:72px;height:72px;border-radius:14px;object-fit:cover;flex:0 0 auto;
+    background:var(--card);display:block;
+  }
+  .img-actions{display:flex;flex-direction:column;gap:8px;}
+  .img-act{
+    height:32px;padding:0 14px;border-radius:10px;background:var(--input);
+    font-size:13px;font-weight:500;color:var(--text2);align-self:flex-start;
+  }
+  /* 选图用的是 <label>，要手动补上按钮的布局 */
+  label.img-act{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;}
+  label.img-pick{cursor:pointer;}
+  .img-act.warn{color:var(--danger);}
+
+  .srow .sthumb{
+    width:40px;height:40px;border-radius:11px;object-fit:cover;object-position:top center;flex:0 0 auto;
+    margin-top:8px;margin-right:10px;box-shadow:0 0 0 1.5px rgba(0,0,0,.04);
+  }
+  .strategy .sname{margin-right:2px;}
+
+  .playable.has-img{display:flex;align-items:center;gap:12px;cursor:pointer;}
+  .playable .pbody{flex:1;min-width:0;}
+  .playable .pthumb{
+    width:56px;height:56px;border-radius:13px;object-fit:cover;object-position:top center;flex:0 0 auto;
+    background:var(--card);box-shadow:0 0 0 1.5px rgba(0,0,0,.04);
+  }
+  .playable .peek{font-size:12px;font-weight:700;color:var(--accent);margin-top:6px;}
+
+  /* 大图查看 */
+  #viewerWrap{z-index:60;}
+  .viewer{
+    position:absolute;inset:0;background:#12100e;
+    opacity:0;transition:opacity .22s ease;
+  }
+  .overlay.is-open .viewer{opacity:1;}
+  .viewer-stage{
+    position:absolute;
+    top:calc(env(safe-area-inset-top) + 56px);
+    left:12px;right:12px;
+    bottom:calc(env(safe-area-inset-bottom) + 46px);
+    overflow:hidden;touch-action:none;border-radius:12px;background:#0d0c0b;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  }
+  /* 用 canvas 逐帧重绘，合成层永远是屏幕大小，放大再大也不会撑爆纹理 */
+  .viewer-stage canvas{
+    position:absolute;left:0;top:0;display:block;width:100%;height:100%;
+  }
+  .viewer-cap{
+    position:absolute;left:16px;right:16px;bottom:calc(env(safe-area-inset-bottom) + 6px);
+    text-align:center;font-size:12px;color:rgba(255,255,255,.66);line-height:1.5;
+    pointer-events:auto;
+    background:linear-gradient(to top,rgba(18,16,14,.92),rgba(18,16,14,0));
+    padding:14px 8px 6px;
+  }
+  .viewer-x{
+    position:absolute;top:calc(env(safe-area-inset-top) + 4px);right:6px;
+    width:48px;height:48px;color:#fff;font-size:24px;line-height:1;
+    display:flex;align-items:center;justify-content:center;opacity:.85;
+  }
+
+  /* 轻提示 */
+  .toast{
+    position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 40px);
+    transform:translate(-50%,8px);z-index:80;max-width:80vw;
+    background:rgba(38,34,30,.94);color:#fff;font-size:13px;line-height:1.4;
+    padding:11px 16px;border-radius:12px;text-align:center;
+    opacity:0;transition:opacity .2s ease,transform .2s ease;pointer-events:none;
+  }
+  .toast.is-on{opacity:1;transform:translate(-50%,0);}
+
+  .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+  @media (max-width: 360px){
+    h1{font-size:21px;}
+    .sname{font-size:15px;}
+    .act{padding:0 4px;min-width:40px;font-size:12px;}
+    .srow .sthumb{width:36px;height:36px;margin-right:8px;border-radius:10px;}
+  }
+  @media (max-height: 700px){
+    .card-dialog{padding:16px;}
+    .field{margin-top:8px;}
+    .field:first-of-type{margin-top:10px;}
+    .input{height:44px;}
+    .flabel{margin-top:8px;}
+    .req{height:42px;}
+    .img-pick{height:56px;}
+    .thumb{width:56px;height:56px;border-radius:12px;}
+    .img-actions{gap:6px;}
+    .img-act{height:28px;}
+    .drow{margin-top:12px;}
+    .dbtn{height:46px;}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:.01ms !important;transition-duration:.01ms !important;}
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <main class="screen" id="viewMain">
+    <div class="topbar">
+      <div class="titles">
+        <h1>这把玩什么阵容</h1>
+        <div class="sub">选出本场被禁的两个阵营</div>
+      </div>
+      <button class="btn-manage press" id="btnManage" type="button">我的打法</button>
+    </div>
+    <div class="grid-wrap">
+      <div class="grid" id="factionGrid" role="group" aria-label="选择被禁阵营"></div>
+    </div>
+    <button class="btn-confirm press" id="btnConfirm" type="button" disabled aria-live="polite">确定</button>
+  </main>
+
+  <section class="screen" id="viewManage" aria-hidden="true" aria-label="我的打法">
+    <div class="mhead">
+      <button class="btn-back press" id="btnBack" type="button">‹ 返回</button>
+      <div class="mtitle">我的打法</div>
+    </div>
+    <div class="mlist" id="strategyList"></div>
+    <button class="btn-add press" id="btnAdd" type="button">＋ 新增打法</button>
+    <div class="io-row">
+      <button class="btn-io press" id="btnExport" type="button">导出备份</button>
+      <label class="btn-io press" id="btnImport" for="inImport" role="button">导入备份</label>
+    </div>
+    <div class="io-tip">打法存在这台手机的浏览器里，换手机或换浏览器请先导出、再导入</div>
+    <input class="sr-only" id="inImport" type="file" accept="application/json,.json,text/plain">
+  </section>
+</div>
+
+<!-- 结果面板 -->
+<div class="overlay" id="sheetWrap" hidden>
+  <div class="backdrop" data-close="sheet"></div>
+  <div class="sheet" id="sheetPanel" role="dialog" aria-modal="true" aria-label="本场结果">
+    <div class="sheet-head" id="sheetHead">
+      <div class="handle"></div>
+      <div class="kicker">本场被禁</div>
+      <div class="chips" id="bannedChips"></div>
+    </div>
+    <div class="sheet-scroll" id="sheetScroll">
+      <div class="sect" id="playableHeader">这把可以玩</div>
+      <div class="hint" id="emptyHint" hidden>这把没有可玩的阵容，随便玩玩吧</div>
+      <div id="playableList"></div>
+      <div class="sect" id="blockedHeader">这把不能玩</div>
+      <div id="blockedList"></div>
+    </div>
+    <button class="btn-reselect press" id="btnReselect" type="button">重新选择</button>
+  </div>
+</div>
+
+<!-- 新增 / 编辑打法 -->
+<div class="overlay" id="dialogWrap" hidden>
+  <div class="backdrop" data-close="dialog"></div>
+  <div class="dialog-align">
+    <div class="card-dialog" role="dialog" aria-modal="true" aria-labelledby="dlgTitle">
+      <div class="dtitle" id="dlgTitle">新增打法</div>
+      <div class="field" id="fieldPlayer">
+        <input class="input" id="inPlayer" type="text" placeholder="棋手名，如：小妲己" maxlength="24" autocomplete="off" enterkeyhint="next">
+        <div class="err">填一下棋手名</div>
+      </div>
+      <div class="field" id="fieldName">
+        <input class="input" id="inName" type="text" placeholder="流派打法名，如：建木倒转" maxlength="24" autocomplete="off" enterkeyhint="done">
+        <div class="err">填一下打法名</div>
+      </div>
+      <div class="flabel">不能禁用的阵营（可不选）</div>
+      <div class="req-grid" id="reqGrid"></div>
+      <div class="flabel">配图（可不加）</div>
+      <div class="img-field" id="imgField"></div>
+      <input class="sr-only" id="inImage" type="file" accept="image/*">
+      <div class="drow">
+        <button class="dbtn cancel press" id="btnDlgCancel" type="button">取消</button>
+        <button class="dbtn save press" id="btnDlgSave" type="button">保存</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 删除确认 -->
+<div class="overlay" id="confirmWrap" hidden>
+  <div class="backdrop" data-close="confirm"></div>
+  <div class="dialog-align">
+    <div class="card-dialog" role="alertdialog" aria-modal="true" aria-labelledby="cfmTitle">
+      <div class="dtitle" id="cfmTitle">删除打法</div>
+      <div class="dmsg" id="cfmMsg"></div>
+      <div class="drow">
+        <button class="dbtn cancel press" id="btnCfmCancel" type="button">取消</button>
+        <button class="dbtn danger press" id="btnCfmOk" type="button">删除</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- 配图查看 -->
+<div class="overlay" id="viewerWrap" hidden>
+  <div class="backdrop" data-close="viewer"></div>
+  <div class="viewer" role="dialog" aria-modal="true" aria-label="打法配图">
+    <div class="viewer-stage" id="viewerStage">
+      <canvas id="viewerCanvas"></canvas>
+    </div>
+    <div class="viewer-cap" id="viewerCap"></div>
+    <button class="viewer-x press" id="btnViewerClose" type="button" aria-label="关闭">×</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+(() => {
+  "use strict";
+
+  const FACTIONS = [
+    { id: "sanfen",   label: "三分",   cls: "f-sf" },
+    { id: "jianmu",   label: "建木",   cls: "f-jm" },
+    { id: "dahe",     label: "大河",   cls: "f-dh" },
+    { id: "zhulu",    label: "逐鹿",   cls: "f-zl" },
+    { id: "riluohai", label: "日落海", cls: "f-rl" },
+    { id: "heluo",    label: "河洛",   cls: "f-hl" }
+  ];
+  const BY_ID = new Map(FACTIONS.map(f => [f.id, f]));
+  const KEY = "whattoplay.strategies.v1";
+  const SEED_KEY = "whattoplay.seedver";
+  const SEEDED_KEY = "whattoplay.seeded";
+  const SEED_VER = "5";
+  /* 上一版（4）下发过的预设 id，用于升级时判断“哪些是新加的” */
+  const PREV_SEED_IDS = ["p1", "p2", "p3", "p4", "p5", "p6", "p7", "p8", "p9", "p10", "p11", "p12", "p13"];
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+
+  /* 预设配图是独立文件，分享链接需要带 sharecode 才能取到 */
+  const ASSET_Q = (() => {
+    try {
+      const c = new URLSearchParams(location.search).get("sharecode");
+      return c ? "?sharecode=" + encodeURIComponent(c) : "";
+    } catch (_) { return ""; }
+  })();
+
+  function asset(path) {
+    if (!path) return "";
+    if (path.indexOf("data:") === 0) return path;
+    // 本地双击打开（file://）时不能带查询串，否则部分浏览器会当成找不到文件
+    if (location.protocol !== "http:" && location.protocol !== "https:") return path;
+    // 带版本号，避免换了图之后手机还读缓存里的旧图
+    return path + (ASSET_Q ? ASSET_Q + "&v=" + SEED_VER : "?v=" + SEED_VER);
+  }
+
+  /* 配图加载失败时别留一个破图标：直接藏掉，卡片本身还能点开看详情 */
+  function guardImg(imgEl) {
+    imgEl.addEventListener("error", () => { imgEl.style.visibility = "hidden"; }, { once: true });
+    return imgEl;
+  }
+
+  const imgSrc = s => asset(s && s.img);
+  const thumbSrc = s => asset(s && (s.thumb || s.img));
+
+  /* ---------------- 数据 ---------------- */
+  let memoryOnly = null;
+
+  function uid() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    return "s_" + Date.now().toString(36) + "_" + Math.random().toString(36).slice(2, 8);
+  }
+
+  function seed() {
+    return [
+      { id: "p1", player: "庄小鱼", name: "无阵营",     req: [],                       img: "img/p1.jpg", thumb: "img/p1t.jpg" },
+      { id: "p2", player: "班叔",   name: "万爆守约",   req: ["heluo", "riluohai"],     img: "img/p2.jpg", thumb: "img/p2t.jpg" },
+      { id: "p3", player: "昭君",   name: "九五至尊",   req: ["sanfen", "dahe"],        img: "img/p3.jpg", thumb: "img/p3t.jpg" },
+      { id: "p4", player: "班叔",   name: "药瓶流",     req: ["zhulu"],                 img: "img/p4.jpg", thumb: "img/p4t.jpg" },
+      { id: "p5", player: "太乙",   name: "盘古坐飞机", req: ["jianmu"],                img: "img/p5.jpg", thumb: "img/p5t.jpg" },
+      { id: "p6", player: "姜导",   name: "激发周瑜",   req: ["sanfen", "dahe"],        img: "img/p6.jpg", thumb: "img/p6t.jpg" },
+      { id: "p7", player: "嫦小娥", name: "建木双C",    req: ["jianmu"],                img: "img/p7.jpg", thumb: "img/p7t.jpg" },
+      { id: "p8", player: "阿离",   name: "伞妲己",     req: ["heluo", "jianmu"],       img: "img/p8.jpg", thumb: "img/p8t.jpg" },
+      { id: "p9", player: "香香",   name: "低价建木",   req: ["jianmu"],                img: "img/p9.jpg", thumb: "img/p9t.jpg" },
+      { id: "p10", player: "班叔",   name: "奶瓶流",     req: ["sanfen", "zhulu", "dahe"], img: "img/p10.jpg", thumb: "img/p10t.jpg" },
+      { id: "p11", player: "孙小宾", name: "三分倒转",   req: ["sanfen", "riluohai"],    img: "img/p11.jpg", thumb: "img/p11t.jpg" },
+      { id: "p12", player: "姜导",   name: "古币镜",     req: ["heluo", "zhulu"],        img: "img/p12.jpg", thumb: "img/p12t.jpg" },
+      { id: "p13", player: "明先生", name: "山鬼召唤流", req: ["sanfen", "jianmu"],       img: "img/p13.jpg", thumb: "img/p13t.jpg" },
+      { id: "p14", player: "阿离",   name: "伞狄仁杰",   req: ["heluo"],                 img: "img/p14.jpg", thumb: "img/p14t.jpg" },
+      { id: "p15", player: "阿离",   name: "伞猫",       req: ["heluo", "sanfen"],       img: "img/p15.jpg", thumb: "img/p15t.jpg" },
+      { id: "p16", player: "日落海", name: "泳池派对",   req: ["riluohai", "dahe", "zhulu"], img: "img/p16.jpg", thumb: "img/p16t.jpg" },
+      { id: "p17", player: "小妲己", name: "药瓶流",     req: ["zhulu"],                 img: "img/p17.jpg", thumb: "img/p17t.jpg" }
+    ];
+  }
+
+  function normalize(list) {
+    if (!Array.isArray(list)) return seed();
+    return list
+      .filter(s => s && typeof s === "object")
+      .map(s => ({
+        id: typeof s.id === "string" && s.id ? s.id : uid(),
+        player: String(s.player || ""),
+        name: String(s.name || ""),
+        req: Array.isArray(s.req) ? s.req.filter(id => BY_ID.has(id)) : [],
+        img: typeof s.img === "string" ? s.img : "",
+        thumb: typeof s.thumb === "string" ? s.thumb : ""
+      }))
+      .filter(s => s.player && s.name);
+  }
+
+  function load() {
+    try {
+      const raw = localStorage.getItem(KEY);
+      let list = [];
+      if (raw) {
+        try { list = normalize(JSON.parse(raw)); } catch (_) { list = []; }
+      }
+
+      /* 已经下发过的预设：升级时只补“新的”，不覆盖用户自己加的打法，
+         也不会把用户主动删掉的预设又塞回来 */
+      let delivered = null;
+      try {
+        const s = localStorage.getItem(SEEDED_KEY);
+        if (s) delivered = new Set(JSON.parse(s));
+      } catch (_) {}
+      if (!delivered) {
+        delivered = (raw && list.length) ? new Set(PREV_SEED_IDS) : new Set();
+      }
+
+      const ids = new Set(list.map(s => s.id));
+      const add = seed().filter(s => !delivered.has(s.id) && !ids.has(s.id));
+      if (add.length) {
+        if (raw) { try { localStorage.setItem(KEY + ".backup", raw); } catch (_) {} }
+        list = list.concat(add);
+        save(list);
+      } else if (!raw) {
+        list = seed();
+        save(list);
+      }
+
+      try {
+        localStorage.setItem(SEEDED_KEY, JSON.stringify(seed().map(s => s.id)));
+        localStorage.setItem(SEED_KEY, SEED_VER);
+      } catch (_) {}
+      return list;
+    } catch (e) {
+      return normalize(memoryOnly) || seed();
+    }
+  }
+
+  function save(list) {
+    memoryOnly = list;
+    try {
+      localStorage.setItem(KEY, JSON.stringify(list));
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  const state = {
+    strategies: load(),
+    selected: [],
+    editingId: null,
+    required: new Set(),
+    pendingDelete: null,
+    pendingImage: ""
+  };
+
+  const labelOf = id => (BY_ID.get(id) || {}).label;
+  const displayName = s => s.player + " · " + s.name;
+
+  /* ---------------- 按压反馈 ---------------- */
+  function pressFeedback(el) {
+    let down = false;
+    el.addEventListener("pointerdown", e => {
+      if (el.disabled) return;
+      down = true;
+      el.classList.add("is-down");
+      if (e.pointerType !== "mouse") {
+        try { el.setPointerCapture(e.pointerId); } catch (_) {}
+      }
+    });
+    const up = () => {
+      if (!down) return;
+      down = false;
+      el.classList.remove("is-down");
+    };
+    el.addEventListener("pointerup", up);
+    el.addEventListener("pointercancel", up);
+    el.addEventListener("pointerleave", up);
+  }
+
+  function haptic() {
+    if (navigator.vibrate) { try { navigator.vibrate(8); } catch (_) {} }
+  }
+
+  /* ---------------- 轻提示 / 大图查看 ---------------- */
+  const toastEl = $("#toast");
+  let toastTimer = 0;
+
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.hidden = false;
+    void toastEl.offsetHeight;
+    toastEl.classList.add("is-on");
+    clearTimeout(toastTimer);
+    toastTimer = window.setTimeout(() => toastEl.classList.remove("is-on"), 2200);
+  }
+
+  const viewerWrap = $("#viewerWrap");
+  const viewerCap = $("#viewerCap");
+  const viewerStage = $("#viewerStage");
+  const viewerCanvas = $("#viewerCanvas");
+  const vctx = viewerCanvas.getContext("2d");
+  const vimg = new Image();
+  let viewerOpen = false;
+
+  /* 缩放状态：s 是绝对缩放，tx/ty 是图片左上角相对舞台的偏移 */
+  const V = { s: 1, tx: 0, ty: 0, base: 1, min: 1, max: 1, iw: 0, ih: 0, sw: 0, sh: 0, dpr: 1 };
+  let pinch = null;
+  let drag = null;
+  let mouseDrag = null;
+  let lastTap = 0;
+  let tapMoved = false;
+  let tapTimer = 0;
+  let vAnim = 0;
+  let vDrawPending = 0;
+
+  const clampNum = (v, a, b) => Math.min(b, Math.max(a, v));
+
+  /* canvas 的像素尺寸 = 舞台尺寸 × dpr，永远只有屏幕那么大，放多大都不会撑爆纹理 */
+  function vSizeCanvas() {
+    const sw = viewerStage.clientWidth, sh = viewerStage.clientHeight;
+    if (!sw || !sh) return false;
+    const dpr = Math.min(window.devicePixelRatio || 1, 3);
+    V.sw = sw; V.sh = sh; V.dpr = dpr;
+    const w = Math.round(sw * dpr), h = Math.round(sh * dpr);
+    if (viewerCanvas.width !== w) viewerCanvas.width = w;
+    if (viewerCanvas.height !== h) viewerCanvas.height = h;
+    return true;
+  }
+
+  function vDraw() {
+    vDrawPending = 0;
+    if (!V.sw || !V.sh) return;
+    vctx.setTransform(V.dpr, 0, 0, V.dpr, 0, 0);
+    vctx.clearRect(0, 0, V.sw, V.sh);
+    if (!vimg.naturalWidth || V.s <= 0) return;
+    // 只取屏幕上看得见的那一块，绘图面积封顶在屏幕范围
+    const sx = Math.max(0, -V.tx / V.s);
+    const sy = Math.max(0, -V.ty / V.s);
+    const cw = Math.min(V.iw - sx, V.sw / V.s);
+    const ch = Math.min(V.ih - sy, V.sh / V.s);
+    if (cw <= 0 || ch <= 0) return;
+    vctx.imageSmoothingEnabled = true;
+    vctx.imageSmoothingQuality = "high";
+    vctx.drawImage(vimg, sx, sy, cw, ch,
+      V.tx + sx * V.s, V.ty + sy * V.s, cw * V.s, ch * V.s);
+  }
+
+  /* 同一帧里的多次手势事件只重绘一次 */
+  function vRender() {
+    if (vDrawPending) return;
+    vDrawPending = window.requestAnimationFrame(vDraw);
+  }
+
+  function vClamp() {
+    const w = V.iw * V.s, h = V.ih * V.s;
+    V.tx = w <= V.sw ? (V.sw - w) / 2 : clampNum(V.tx, V.sw - w, 0);
+    V.ty = h <= V.sh ? (V.sh - h) / 2 : clampNum(V.ty, V.sh - h, 0);
+  }
+
+  /* 把图片缩到刚好放进舞台并居中 */
+  function vFit() {
+    if (!vSizeCanvas()) return;
+    const iw = vimg.naturalWidth, ih = vimg.naturalHeight;
+    if (!iw || !ih) return;
+    V.iw = iw; V.ih = ih;
+    V.base = Math.min(V.sw / iw, V.sh / ih);
+    V.min = V.base;
+    // 本来就比屏幕小的图放大 2 倍够看，大图最多 6 倍
+    V.max = V.base * (V.base >= 1 ? 2 : 6);
+    V.s = V.base;
+    V.tx = (V.sw - iw * V.base) / 2;
+    V.ty = (V.sh - ih * V.base) / 2;
+    vDraw();
+  }
+
+  function vZoomTo(target, cx, cy, animate) {
+    target = clampNum(target, V.min, V.max);
+    const ratio = target / V.s;
+    const to = {
+      s: target,
+      tx: cx - (cx - V.tx) * ratio,
+      ty: cy - (cy - V.ty) * ratio
+    };
+    // 借 V 算一次边界，再恢复现场
+    const oldS = V.s, oldX = V.tx, oldY = V.ty;
+    V.s = to.s; V.tx = to.tx; V.ty = to.ty;
+    vClamp();
+    to.tx = V.tx; to.ty = V.ty;
+    V.s = oldS; V.tx = oldX; V.ty = oldY;
+    if (animate) {
+      vAnimateTo(to, 260);
+    } else {
+      V.s = to.s; V.tx = to.tx; V.ty = to.ty;
+      vRender();
+    }
+  }
+
+  function vAnimateTo(to, dur) {
+    window.cancelAnimationFrame(vAnim);
+    const from = { s: V.s, tx: V.tx, ty: V.ty };
+    const t0 = window.performance && window.performance.now ? window.performance.now() : Date.now();
+    const step = now => {
+      const k = Math.min(1, (now - t0) / dur);
+      const e = 1 - Math.pow(1 - k, 3);
+      V.s = from.s + (to.s - from.s) * e;
+      V.tx = from.tx + (to.tx - from.tx) * e;
+      V.ty = from.ty + (to.ty - from.ty) * e;
+      vDraw();
+      if (k < 1) vAnim = window.requestAnimationFrame(step);
+    };
+    vAnim = window.requestAnimationFrame(step);
+  }
+
+  function vHit(x, y) {
+    return x >= V.tx && x <= V.tx + V.iw * V.s
+        && y >= V.ty && y <= V.ty + V.ih * V.s;
+  }
+
+  function vTap(x, y) {
+    const now = Date.now();
+    if (now - lastTap < 300) {
+      clearTimeout(tapTimer);
+      lastTap = 0;
+      vZoomTo(V.s > V.min * 1.05 ? V.min : Math.min(V.max, V.min * 2.5), x, y, true);
+      return;
+    }
+    lastTap = now;
+    clearTimeout(tapTimer);
+    tapTimer = window.setTimeout(() => {
+      lastTap = 0;
+      if (!vHit(x, y)) closeViewer();
+    }, 310);
+  }
+
+  function openViewer(src, caption) {
+    if (!src) return;
+    viewerCap.dataset.base = caption || "";
+    viewerCap.textContent = (caption || "") + " · 双指缩放，双击放大";
+    vimg.onload = () => { if (viewerOpen) vFit(); };
+    vimg.onerror = () => { if (viewerOpen) vDraw(); };
+    vimg.src = src;
+    pushGuard("viewer");
+    viewerWrap.hidden = false;
+    void viewerWrap.offsetHeight;
+    viewerWrap.classList.add("is-open");
+    document.body.style.overflow = "hidden";
+    viewerOpen = true;
+    vSizeCanvas();
+    if (vimg.complete && vimg.naturalWidth) vFit();
+  }
+
+  function closeViewer(skipGuard) {
+    if (!viewerOpen) return;
+    if (!skipGuard) popGuard("viewer");
+    viewerOpen = false;
+    pinch = null; drag = null; mouseDrag = null;
+    clearTimeout(tapTimer);
+    window.cancelAnimationFrame(vAnim);
+    window.cancelAnimationFrame(vDrawPending);
+    vAnim = 0; vDrawPending = 0;
+    lastTap = 0;
+    viewerWrap.classList.remove("is-open");
+    document.body.style.overflow =
+      (sheetOpen || viewManage.classList.contains("is-open") || !dialogWrap.hidden) ? "hidden" : "";
+    window.setTimeout(() => {
+      if (viewerOpen) return;
+      viewerWrap.hidden = true;
+      vctx.clearRect(0, 0, viewerCanvas.width, viewerCanvas.height);
+      vimg.removeAttribute("src");
+    }, 220);
+  }
+
+  /* ---- 触摸：双指捏合、单指拖动、双击 ---- */
+  const tDist = (a, b) => {
+    const dx = a.clientX - b.clientX, dy = a.clientY - b.clientY;
+    return Math.sqrt(dx * dx + dy * dy) || 1;
+  };
+
+  viewerStage.addEventListener("touchstart", e => {
+    if (!viewerOpen) return;
+    const r = viewerStage.getBoundingClientRect();
+    if (e.touches.length >= 2) {
+      const a = e.touches[0], b = e.touches[1];
+      pinch = {
+        d0: tDist(a, b),
+        cx0: (a.clientX + b.clientX) / 2 - r.left,
+        cy0: (a.clientY + b.clientY) / 2 - r.top,
+        s0: V.s, tx0: V.tx, ty0: V.ty
+      };
+      drag = null;
+      tapMoved = true;
+      window.cancelAnimationFrame(vAnim);
+    } else if (e.touches.length === 1) {
+      const t = e.touches[0];
+      drag = { x0: t.clientX, y0: t.clientY, tx0: V.tx, ty0: V.ty };
+      tapMoved = false;
+    }
+  }, { passive: true });
+
+  viewerStage.addEventListener("touchmove", e => {
+    if (!viewerOpen) return;
+    const r = viewerStage.getBoundingClientRect();
+    if (pinch && e.touches.length >= 2) {
+      e.preventDefault();
+      const a = e.touches[0], b = e.touches[1];
+      const ns = clampNum(pinch.s0 * (tDist(a, b) / pinch.d0), V.min, V.max);
+      const ratio = ns / pinch.s0;
+      const cx = (a.clientX + b.clientX) / 2 - r.left;
+      const cy = (a.clientY + b.clientY) / 2 - r.top;
+      V.s = ns;
+      V.tx = cx - (pinch.cx0 - pinch.tx0) * ratio;
+      V.ty = cy - (pinch.cy0 - pinch.ty0) * ratio;
+      vClamp();
+      vRender();
+      return;
+    }
+    if (drag && e.touches.length === 1) {
+      const t = e.touches[0];
+      const dx = t.clientX - drag.x0, dy = t.clientY - drag.y0;
+      if (Math.abs(dx) > 6 || Math.abs(dy) > 6) tapMoved = true;
+      if (V.s > V.min * 1.001) {
+        e.preventDefault();
+        V.tx = drag.tx0 + dx;
+        V.ty = drag.ty0 + dy;
+        vClamp();
+        vRender();
+      }
+    }
+  }, { passive: false });
+
+  viewerStage.addEventListener("touchend", e => {
+    if (!viewerOpen) return;
+    if (e.touches.length === 0) {
+      const wasPinch = !!pinch;
+      pinch = null;
+      drag = null;
+      if (!wasPinch && !tapMoved && e.changedTouches.length) {
+        const r = viewerStage.getBoundingClientRect();
+        const t = e.changedTouches[0];
+        vTap(t.clientX - r.left, t.clientY - r.top);
+      }
+      tapMoved = false;
+    } else if (e.touches.length === 1) {
+      pinch = null;
+      const t = e.touches[0];
+      drag = { x0: t.clientX, y0: t.clientY, tx0: V.tx, ty0: V.ty };
+    }
+  });
+
+  /* ---- 桌面：滚轮缩放 + 按住拖动 ---- */
+  if (!("ontouchstart" in window)) {
+    viewerStage.addEventListener("wheel", e => {
+      if (!viewerOpen) return;
+      e.preventDefault();
+      const r = viewerStage.getBoundingClientRect();
+      vZoomTo(V.s * Math.exp(-e.deltaY * 0.0015),
+        e.clientX - r.left, e.clientY - r.top, false);
+    }, { passive: false });
+
+    viewerStage.addEventListener("mousedown", e => {
+      if (!viewerOpen || e.button !== 0) return;
+      mouseDrag = { x0: e.clientX, y0: e.clientY, tx0: V.tx, ty0: V.ty, moved: false };
+    });
+    window.addEventListener("mousemove", e => {
+      if (!mouseDrag) return;
+      const dx = e.clientX - mouseDrag.x0, dy = e.clientY - mouseDrag.y0;
+      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) mouseDrag.moved = true;
+      if (V.s > V.min * 1.001) {
+        e.preventDefault();
+        V.tx = mouseDrag.tx0 + dx;
+        V.ty = mouseDrag.ty0 + dy;
+        vClamp();
+        vRender();
+      }
+    });
+    window.addEventListener("mouseup", e => {
+      if (!mouseDrag) return;
+      const moved = mouseDrag.moved;
+      mouseDrag = null;
+      if (moved) return;
+      const r = viewerStage.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return;
+      vTap(e.clientX - r.left, e.clientY - r.top);
+    });
+  }
+
+  window.addEventListener("resize", () => { if (viewerOpen) vFit(); });
+  // iOS 上禁掉系统级的双指放大，交给图片自己处理
+  document.addEventListener("gesturestart", e => { if (viewerOpen) e.preventDefault(); }, { passive: false });
+  document.addEventListener("gesturechange", e => { if (viewerOpen) e.preventDefault(); }, { passive: false });
+
+  /* ---------------- 图片压缩 ---------------- */
+  const IMG_LIMIT = 420 * 1024;   // dataURL 字符数上限，约 300KB 原图
+
+  function loadFile(file) {
+    return new Promise((resolve, reject) => {
+      const url = URL.createObjectURL(file);
+      const im = new Image();
+      im.onload = () => { URL.revokeObjectURL(url); resolve(im); };
+      im.onerror = () => { URL.revokeObjectURL(url); reject(new Error("decode")); };
+      im.src = url;
+    });
+  }
+
+  function encode(im, side, quality) {
+    const ratio = im.naturalWidth / im.naturalHeight || 1;
+    let w = side, h = Math.round(side / ratio);
+    if (ratio < 1) { h = side; w = Math.round(side * ratio); }
+    w = Math.max(1, w); h = Math.max(1, h);
+    const cv = document.createElement("canvas");
+    cv.width = w; cv.height = h;
+    const ctx = cv.getContext("2d");
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(im, 0, 0, w, h);
+    let out = cv.toDataURL("image/jpeg", quality);
+    const alt = cv.toDataURL("image/webp", quality);
+    if (alt.indexOf("data:image/webp") === 0 && alt.length < out.length) out = alt;
+    return out;
+  }
+
+  async function compressImage(file) {
+    const im = await loadFile(file);
+    const longest = Math.max(im.naturalWidth, im.naturalHeight);
+    let side = Math.min(1400, longest);
+    let quality = 0.78;
+    let out = encode(im, side, quality);
+    for (let i = 0; i < 5 && out.length > IMG_LIMIT; i++) {
+      if (i < 2) quality = Math.max(0.5, quality - 0.12);
+      else side = Math.round(side * 0.75);
+      out = encode(im, side, quality);
+    }
+    return out;
+  }
+
+  /* ---------------- 主界面 ---------------- */
+  const grid = $("#factionGrid");
+  const btnConfirm = $("#btnConfirm");
+  const cards = new Map();
+
+  function buildGrid() {
+    const frag = document.createDocumentFragment();
+    FACTIONS.forEach(f => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "faction press " + f.cls;
+      b.dataset.id = f.id;
+      b.setAttribute("aria-pressed", "false");
+      b.innerHTML = '<span class="fname"></span><span class="check" aria-hidden="true">✓</span>';
+      b.querySelector(".fname").textContent = f.label;
+      b.addEventListener("click", () => toggleFaction(f.id));
+      pressFeedback(b);
+      cards.set(f.id, b);
+      frag.appendChild(b);
+    });
+    grid.appendChild(frag);
+  }
+
+  function toggleFaction(id) {
+    const i = state.selected.indexOf(id);
+    if (i >= 0) {
+      state.selected.splice(i, 1);
+    } else {
+      state.selected.push(id);
+      if (state.selected.length > 2) state.selected.shift();
+      haptic();
+    }
+    syncMain();
+  }
+
+  function syncMain() {
+    const sel = state.selected;
+    cards.forEach((card, id) => {
+      const on = sel.includes(id);
+      card.classList.toggle("is-on", on);
+      card.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    const ready = sel.length === 2;
+    btnConfirm.disabled = !ready;
+    btnConfirm.classList.toggle("is-ready", ready);
+  }
+
+  /* ---------------- 结果面板 ---------------- */
+  const sheetWrap = $("#sheetWrap");
+  const sheetPanel = $("#sheetPanel");
+  const sheetHead = $("#sheetHead");
+  const bannedChips = $("#bannedChips");
+  const playableList = $("#playableList");
+  const blockedList = $("#blockedList");
+  const playableHeader = $("#playableHeader");
+  const blockedHeader = $("#blockedHeader");
+  const emptyHint = $("#emptyHint");
+
+  function chip(id, small) {
+    const f = BY_ID.get(id);
+    if (!f) return null;
+    const el = document.createElement("span");
+    el.className = "chip " + f.cls;
+    el.textContent = f.label;
+    return el;
+  }
+
+  function filterResult(banned) {
+    const playable = [];
+    const blocked = [];
+    state.strategies.forEach(s => {
+      const hits = s.req.filter(id => banned.includes(id)).map(labelOf).filter(Boolean);
+      if (!hits.length) {
+        playable.push(s);
+      } else {
+        blocked.push({ strategy: s, reason: "因为 " + hits.join("、") + " 被禁" });
+      }
+    });
+    return { playable, blocked };
+  }
+
+  function renderSheet() {
+    const banned = state.selected.slice();
+    const result = filterResult(banned);
+
+    bannedChips.textContent = "";
+    banned.forEach(id => {
+      const c = chip(id);
+      if (c) bannedChips.appendChild(c);
+    });
+
+    playableList.textContent = "";
+    blockedList.textContent = "";
+    playableHeader.hidden = result.playable.length === 0;
+    emptyHint.hidden = result.playable.length !== 0;
+
+    result.playable.forEach((s, i) => {
+      const card = document.createElement("div");
+      card.className = "playable" + (s.img ? " has-img" : "");
+      card.style.animationDelay = (i * 55) + "ms";
+
+      const body = document.createElement("div");
+      body.className = "pbody";
+      const name = document.createElement("div");
+      name.className = "pname";
+      name.textContent = displayName(s);
+      body.appendChild(name);
+      if (s.req.length) {
+        const row = document.createElement("div");
+        row.className = "chips sm";
+        s.req.forEach(id => {
+          const c = chip(id);
+          if (c) row.appendChild(c);
+        });
+        body.appendChild(row);
+      }
+
+      card.appendChild(body);
+
+      if (s.img) {
+        const th = guardImg(document.createElement("img"));
+        th.className = "pthumb";
+        th.src = thumbSrc(s);
+        th.alt = "配图";
+        card.appendChild(th);
+
+        const peek = document.createElement("div");
+        peek.className = "peek";
+        peek.textContent = "点开看配图 ›";
+        body.appendChild(peek);
+
+        card.setAttribute("role", "button");
+        card.tabIndex = 0;
+        card.setAttribute("aria-label", displayName(s) + "，查看配图");
+        card.addEventListener("click", () => openViewer(imgSrc(s), displayName(s)));
+        card.addEventListener("keydown", e => {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openViewer(imgSrc(s), displayName(s)); }
+        });
+      }
+      playableList.appendChild(card);
+    });
+
+    blockedHeader.hidden = result.blocked.length === 0;
+    result.blocked.forEach((b, i) => {
+      const card = document.createElement("div");
+      card.className = "blocked";
+      card.style.animationDelay = (120 + i * 50) + "ms";
+      card.style.animationDuration = "240ms";
+      const name = document.createElement("div");
+      name.className = "bname";
+      name.textContent = displayName(b.strategy);
+      const reason = document.createElement("div");
+      reason.className = "reason";
+      reason.textContent = b.reason;
+      card.append(name, reason);
+      blockedList.appendChild(card);
+    });
+  }
+
+  let sheetOpen = false;
+
+  function openSheet() {
+    if (state.selected.length !== 2) return;
+    pushGuard("sheet");
+    renderSheet();
+    sheetWrap.hidden = false;
+    sheetPanel.style.transition = "none";
+    sheetPanel.style.transform = "";
+    void sheetPanel.offsetHeight;
+    sheetPanel.style.transition = "";
+    sheetWrap.classList.add("is-open");
+    document.body.style.overflow = "hidden";
+    sheetOpen = true;
+    $("#sheetScroll").scrollTop = 0;
+  }
+
+  function closeSheet(skipGuard) {
+    if (!sheetOpen) return;
+    if (!skipGuard) popGuard("sheet");
+    sheetOpen = false;
+    sheetWrap.classList.remove("is-open");
+    document.body.style.overflow = "";
+    window.setTimeout(() => {
+      if (!sheetOpen) sheetWrap.hidden = true;
+      sheetPanel.style.transform = "";
+    }, 260);
+  }
+
+  function reselect() {
+    closeSheet();
+    state.selected = [];
+    syncMain();
+  }
+
+  /* 下拉关闭 */
+  (function dragSheet() {
+    let dragging = false, startY = 0, lastY = 0, lastT = 0, velocity = 0, pid = null;
+    const THRESHOLD = 0.28;
+
+    sheetHead.addEventListener("pointerdown", e => {
+      if (!sheetOpen) return;
+      dragging = true;
+      startY = lastY = e.clientY;
+      lastT = performance.now();
+      velocity = 0;
+      pid = e.pointerId;
+      sheetPanel.style.transition = "none";
+      try { sheetHead.setPointerCapture(pid); } catch (_) {}
+    });
+
+    sheetHead.addEventListener("pointermove", e => {
+      if (!dragging) return;
+      const dy = Math.max(0, e.clientY - startY);
+      const now = performance.now();
+      const dt = now - lastT;
+      if (dt > 0) {
+        const v = (e.clientY - lastY) / dt * 1000;
+        velocity = velocity * 0.7 + v * 0.3;
+        lastY = e.clientY;
+        lastT = now;
+      }
+      sheetPanel.style.transform = "translateY(" + dy + "px)";
+      e.preventDefault();
+    }, { passive: false });
+
+    const end = e => {
+      if (!dragging) return;
+      dragging = false;
+      const dy = Math.max(0, e.clientY - startY);
+      const h = sheetPanel.offsetHeight || 1;
+      if (dy > h * THRESHOLD || velocity > 2200) {
+        finishClose(dy);
+      } else {
+        sheetPanel.style.transition = "transform .4s cubic-bezier(.22,1.02,.36,1)";
+        sheetPanel.style.transform = "translateY(0px)";
+        window.setTimeout(() => {
+          if (!dragging) sheetPanel.style.transition = "";
+        }, 400);
+      }
+      try { sheetHead.releasePointerCapture(pid); } catch (_) {}
+      velocity = 0;
+    };
+    sheetHead.addEventListener("pointerup", end);
+    sheetHead.addEventListener("pointercancel", end);
+
+    function finishClose(dy) {
+      popGuard("sheet");
+      sheetOpen = false;
+      sheetWrap.classList.remove("is-open");
+      document.body.style.overflow = "";
+      sheetPanel.style.transition = "transform .22s cubic-bezier(.4,0,1,1)";
+      sheetPanel.style.transform = "translateY(" + (sheetPanel.offsetHeight || dy) + "px)";
+      window.setTimeout(() => {
+        sheetWrap.hidden = true;
+        sheetPanel.style.transition = "";
+        sheetPanel.style.transform = "";
+      }, 230);
+    }
+  })();
+
+  /* ---------------- 我的打法 ---------------- */
+  const viewManage = $("#viewManage");
+  const list = $("#strategyList");
+
+  function openManage() {
+    pushGuard("manage");
+    renderList();
+    viewManage.classList.add("is-open");
+    viewManage.setAttribute("aria-hidden", "false");
+    viewManage.style.visibility = "visible";
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeManage(skipGuard) {
+    if (!skipGuard) popGuard("manage");
+    viewManage.classList.remove("is-open");
+    viewManage.setAttribute("aria-hidden", "true");
+    document.body.style.overflow = "";
+    window.setTimeout(() => {
+      if (!viewManage.classList.contains("is-open")) viewManage.style.visibility = "hidden";
+    }, 330);
+  }
+
+  function renderList() {
+    list.textContent = "";
+    if (!state.strategies.length) {
+      const empty = document.createElement("div");
+      empty.className = "empty-state";
+      empty.textContent = "还没有打法，点下面「新增打法」建一套吧";
+      list.appendChild(empty);
+      return;
+    }
+
+    const frag = document.createDocumentFragment();
+    state.strategies.forEach((s, i) => {
+      const item = document.createElement("div");
+      item.className = "strategy" + (s.req.length ? "" : " no-req");
+      item.style.animationDelay = Math.min(i, 6) * 45 + "ms";
+
+      const row = document.createElement("div");
+      row.className = "srow";
+      const name = document.createElement("div");
+      name.className = "sname";
+      name.textContent = displayName(s);
+
+      const edit = document.createElement("button");
+      edit.type = "button";
+      edit.className = "act edit press";
+      edit.textContent = "编辑";
+      edit.addEventListener("click", () => openDialog(s));
+
+      const del = document.createElement("button");
+      del.type = "button";
+      del.className = "act del press";
+      del.textContent = "删除";
+      del.addEventListener("click", () => askDelete(s));
+
+      row.append(name, edit, del);
+
+      if (s.img) {
+        const th = guardImg(document.createElement("img"));
+        th.className = "sthumb";
+        th.src = thumbSrc(s);
+        th.alt = "查看配图";
+        th.setAttribute("role", "button");
+        th.tabIndex = 0;
+        th.title = "查看配图";
+        th.addEventListener("click", () => openViewer(imgSrc(s), displayName(s)));
+        th.addEventListener("keydown", e => {
+          if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openViewer(imgSrc(s), displayName(s)); }
+        });
+        row.insertBefore(th, name);
+      }
+
+      const chips = document.createElement("div");
+      chips.className = "chips sm";
+      s.req.forEach(id => {
+        const c = chip(id, true);
+        if (c) chips.appendChild(c);
+      });
+      if (!s.req.length) chips.hidden = true;
+
+      const noreq = document.createElement("div");
+      noreq.className = "noreq";
+      noreq.textContent = "无阵营限制，怎么禁都能玩";
+
+      item.append(row, chips, noreq);
+      [edit, del].forEach(b => pressFeedback(b));
+      frag.appendChild(item);
+    });
+    list.appendChild(frag);
+  }
+
+  /* ---------------- 编辑弹窗 ---------------- */
+  const dialogWrap = $("#dialogWrap");
+  const reqGrid = $("#reqGrid");
+  const inPlayer = $("#inPlayer");
+  const inName = $("#inName");
+  const inImage = $("#inImage");
+  const imgField = $("#imgField");
+  let imgBusy = false;
+
+  function openDialog(strategy) {
+    state.editingId = strategy ? strategy.id : null;
+    state.required = new Set(strategy ? strategy.req : []);
+    state.pendingImage = strategy && strategy.img ? strategy.img : "";
+    $("#dlgTitle").textContent = strategy ? "编辑打法" : "新增打法";
+    inPlayer.value = strategy ? strategy.player : "";
+    inName.value = strategy ? strategy.name : "";
+    $("#fieldPlayer").classList.remove("has-error");
+    $("#fieldName").classList.remove("has-error");
+    buildReqGrid();
+    renderImgField();
+    dialogWrap.hidden = false;
+    void dialogWrap.offsetHeight;
+    dialogWrap.classList.add("is-open");
+    document.body.style.overflow = "hidden";
+    fitOverlays();
+  }
+
+  function smallBtn(text, cls, onClick) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "img-act" + (cls ? " " + cls : "");
+    b.textContent = text;
+    b.addEventListener("click", onClick);
+    return b;
+  }
+
+  // 选图统一用 <label for="inImage">：由浏览器原生触发文件选择，
+  // 比 JS 调 input.click() 兼容性好（微信/QQ/UC 等内置浏览器会拦 JS 触发）
+  function pickLabel(text, cls, withPlus) {
+    const lab = document.createElement("label");
+    lab.className = cls;
+    lab.setAttribute("for", "inImage");
+    lab.setAttribute("role", "button");
+    if (withPlus) {
+      const p = document.createElement("span");
+      p.className = "plus";
+      p.textContent = "＋";
+      const t = document.createElement("span");
+      t.textContent = text;
+      lab.append(p, t);
+    } else {
+      lab.textContent = text;
+    }
+    lab.addEventListener("click", (e) => {
+      // 压缩中先拦住，免得连着打开两次选择器把状态弄乱
+      if (imgBusy) e.preventDefault();
+    });
+    return lab;
+  }
+
+  function renderImgField() {
+    imgField.textContent = "";
+    if (state.pendingImage) {
+      const wrap = document.createElement("div");
+      wrap.className = "img-preview";
+      const th = guardImg(document.createElement("img"));
+      th.className = "thumb";
+      th.src = asset(state.pendingImage);
+      th.alt = "配图预览";
+      th.addEventListener("click", () => openViewer(asset(state.pendingImage), "配图预览"));
+      const acts = document.createElement("div");
+      acts.className = "img-actions";
+      acts.append(
+        pickLabel("更换图片", "img-act", false),
+        smallBtn("移除", "warn", () => {
+          state.pendingImage = "";
+          renderImgField();
+        })
+      );
+      wrap.append(th, acts);
+      imgField.appendChild(wrap);
+      return;
+    }
+
+    const pick = pickLabel("添加图片", "img-pick press", true);
+    pressFeedback(pick);
+    imgField.appendChild(pick);
+  }
+
+  inImage.addEventListener("change", async () => {
+    const file = inImage.files && inImage.files[0];
+    inImage.value = "";
+    if (!file) return;
+    if (file.type && file.type.indexOf("image/") !== 0) {
+      toast("只能选图片文件");
+      return;
+    }
+    imgBusy = true;
+    try {
+      const data = await compressImage(file);
+      state.pendingImage = data;
+      renderImgField();
+      haptic();
+    } catch (e) {
+      toast("这张图读不出来，换一张试试");
+    } finally {
+      imgBusy = false;
+    }
+  });
+
+  function closeDialog() {
+    dialogWrap.classList.remove("is-open");
+    document.body.style.overflow = "";
+    window.setTimeout(() => {
+      dialogWrap.hidden = true;
+      inPlayer.blur();
+      inName.blur();
+      resetOverlays();
+    }, 220);
+  }
+
+  function buildReqGrid() {
+    reqGrid.textContent = "";
+    FACTIONS.forEach(f => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "req press " + f.cls + (state.required.has(f.id) ? " is-on" : "");
+      b.textContent = f.label;
+      b.setAttribute("aria-pressed", state.required.has(f.id) ? "true" : "false");
+      b.addEventListener("click", () => {
+        if (state.required.has(f.id)) {
+          state.required.delete(f.id);
+        } else {
+          state.required.add(f.id);
+          haptic();
+        }
+        const on = state.required.has(f.id);
+        b.classList.toggle("is-on", on);
+        b.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      pressFeedback(b);
+      reqGrid.appendChild(b);
+    });
+  }
+
+  function submitDialog() {
+    const player = inPlayer.value.trim();
+    const name = inName.value.trim();
+    let bad = false;
+    $("#fieldPlayer").classList.toggle("has-error", !player);
+    if (!player) { bad = true; inPlayer.focus(); }
+    $("#fieldName").classList.toggle("has-error", !name);
+    if (!name) { bad = true; if (player) inName.focus(); }
+    if (bad) return;
+
+    const req = FACTIONS.filter(f => state.required.has(f.id)).map(f => f.id);
+    const img = state.pendingImage || "";
+
+    let next;
+    if (state.editingId) {
+      next = state.strategies.map(s => {
+        if (s.id !== state.editingId) return s;
+        const keepThumb = s.img && s.img === img ? (s.thumb || "") : "";
+        return { id: s.id, player: player, name: name, req: req, img: img, thumb: keepThumb };
+      });
+    } else {
+      next = state.strategies.concat([{ id: uid(), player: player, name: name, req: req, img: img, thumb: "" }]);
+    }
+
+    if (!save(next)) {
+      toast("手机存储空间不够，图片没能保存，换张小一点的图再试");
+      return;
+    }
+    state.strategies = next;
+    haptic();
+    closeDialog();
+    renderList();
+    if (sheetOpen) renderSheet();
+  }
+
+  /* ---------------- 删除确认 ---------------- */
+  const confirmWrap = $("#confirmWrap");
+
+  function askDelete(s) {
+    state.pendingDelete = s;
+    $("#cfmMsg").textContent = "确定删除「" + displayName(s) + "」吗？删除后不可恢复。";
+    confirmWrap.hidden = false;
+    void confirmWrap.offsetHeight;
+    confirmWrap.classList.add("is-open");
+    document.body.style.overflow = "hidden";
+  }
+
+  function closeConfirm() {
+    confirmWrap.classList.remove("is-open");
+    document.body.style.overflow = viewManage.classList.contains("is-open") ? "hidden" : "";
+    window.setTimeout(() => { confirmWrap.hidden = true; }, 220);
+    state.pendingDelete = null;
+  }
+
+  function doDelete() {
+    const s = state.pendingDelete;
+    if (s) {
+      state.strategies = state.strategies.filter(x => x.id !== s.id);
+      save(state.strategies);
+      renderList();
+    }
+    closeConfirm();
+  }
+
+  /* ---------------- 导出 / 导入备份 ---------------- */
+  function backupName() {
+    const d = new Date();
+    const p = n => String(n).padStart(2, "0");
+    return "我的打法备份-" + d.getFullYear() + p(d.getMonth() + 1) + p(d.getDate()) + "-" + p(d.getHours()) + p(d.getMinutes()) + ".json";
+  }
+
+  function exportBackup() {
+    const payload = { app: "whattoplay", ver: SEED_VER, exportedAt: new Date().toISOString(), items: state.strategies };
+    const text = JSON.stringify(payload);
+    const name = backupName();
+    // App 内（WebView）：WebView 不支持 a.download，交给原生弹「保存到」
+    if (window.AndroidApp && typeof window.AndroidApp.saveBackup === "function") {
+      try {
+        window.AndroidApp.saveBackup(name, text);
+        return;
+      } catch (_) {}
+    }
+    let file = null;
+    try { file = new File([text], name, { type: "application/json" }); } catch (_) {}
+    // 优先走系统分享面板：可以发给微信、隔空投送，或存到“文件”
+    if (file && navigator.canShare && navigator.canShare({ files: [file] })) {
+      navigator.share({ files: [file], title: "这把玩什么阵容 · 打法备份" }).catch(() => {});
+      toast("存到「文件」或发给自己，另一台手机导入即可");
+      return;
+    }
+    try {
+      const blob = new Blob([text], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = name;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 5000);
+      toast("已导出 " + state.strategies.length + " 套打法");
+    } catch (e) {
+      toast("这个浏览器不支持导出，换 Safari 试试");
+    }
+  }
+
+  function importBackup(file) {
+    if (!file) return;
+    if (file.size > 40 * 1024 * 1024) { toast("备份文件太大，导入失败"); return; }
+    const reader = new FileReader();
+    reader.onerror = () => toast("读取文件失败");
+    reader.onload = () => {
+      let data = null;
+      try { data = JSON.parse(String(reader.result)); } catch (_) {}
+      const items = Array.isArray(data) ? data : (data && Array.isArray(data.items) ? data.items : null);
+      if (!items) { toast("这不是「我的打法」的备份文件"); return; }
+      const incoming = normalize(items);
+      if (!incoming.length) { toast("备份里没有可用的打法"); return; }
+
+      const map = new Map(state.strategies.map(s => [s.id, s]));
+      const presetIds = new Set(seed().map(s => s.id));
+      const fresh = [];
+      let added = 0, updated = 0, same = 0;
+      incoming.forEach(s => {
+        const old = map.get(s.id);
+        // 内置预设以本机自带的图为准，避免把线上版的相对路径覆盖到离线版上变成裂图
+        if (old && presetIds.has(s.id)) { same++; return; }
+        if (!old) { added++; fresh.push(s); }
+        else if (JSON.stringify(old) !== JSON.stringify(s)) { updated++; map.set(s.id, s); }
+        else { same++; }
+      });
+      if (!added && !updated) { toast("已经是最新的了，共 " + same + " 套"); return; }
+
+      const list = state.strategies.map(s => map.get(s.id) || s).concat(fresh);
+      if (!save(list)) { toast("手机存储空间不够，导入失败"); return; }
+      state.strategies = list;
+      renderList();
+      if (sheetOpen) renderSheet();
+      const parts = [];
+      if (added) parts.push("新增 " + added);
+      if (updated) parts.push("更新 " + updated);
+      if (same) parts.push("跳过重复 " + same);
+      toast("导入完成：" + parts.join("，"));
+      haptic();
+    };
+    reader.readAsText(file);
+  }
+
+  /* ---------------- 键盘 / 视口适配（iOS） ---------------- */
+  function fitOverlays() {
+    const vv = window.visualViewport;
+    if (!vv) return;
+    document.querySelectorAll(".overlay:not([hidden])").forEach(ov => {
+      ov.style.top = vv.offsetTop + "px";
+      ov.style.height = vv.height + "px";
+      ov.style.bottom = "auto";
+    });
+  }
+
+  function resetOverlays() {
+    document.querySelectorAll(".overlay").forEach(ov => {
+      ov.style.top = "";
+      ov.style.height = "";
+      ov.style.bottom = "";
+    });
+  }
+
+  if (window.visualViewport) {
+    window.visualViewport.addEventListener("resize", fitOverlays);
+    window.visualViewport.addEventListener("scroll", fitOverlays);
+  }
+
+  /* ---------------- 历史返回保护 ---------------- */
+  let guards = [];
+  let skipPop = 0;
+
+  function pushGuard(kind) {
+    if (guards.indexOf(kind) >= 0) return;
+    guards.push(kind);
+    try { history.pushState({ wtp: kind }, ""); } catch (_) { guards.pop(); }
+  }
+
+  function popGuard(kind) {
+    const i = guards.lastIndexOf(kind);
+    if (i < 0) return;
+    guards.splice(i, 1);
+    skipPop++;
+    try { history.back(); } catch (_) { skipPop--; }
+  }
+
+  window.addEventListener("popstate", () => {
+    if (skipPop > 0) { skipPop--; return; }
+    const kind = guards.pop();
+    if (kind === "viewer") closeViewer(true);
+    else if (kind === "sheet") closeSheet(true);
+    else if (kind === "manage") closeManage(true);
+  });
+
+  /* ---------------- 事件 ---------------- */
+  buildGrid();
+  syncMain();
+
+  btnConfirm.addEventListener("click", () => { haptic(); openSheet(); });
+  $("#btnManage").addEventListener("click", () => { haptic(); openManage(); });
+  $("#btnBack").addEventListener("click", () => closeManage());
+  $("#btnAdd").addEventListener("click", () => { haptic(); openDialog(null); });
+  $("#btnExport").addEventListener("click", () => { haptic(); exportBackup(); });
+  $("#btnImport").addEventListener("click", (e) => { haptic(); });
+  $("#inImport").addEventListener("change", e => {
+    const f = e.target.files && e.target.files[0];
+    e.target.value = "";
+    importBackup(f);
+  });
+  $("#btnDlgCancel").addEventListener("click", () => closeDialog());
+  $("#btnDlgSave").addEventListener("click", submitDialog);
+  $("#btnReselect").addEventListener("click", reselect);
+  $("#btnCfmCancel").addEventListener("click", () => closeConfirm());
+  $("#btnCfmOk").addEventListener("click", doDelete);
+  $("#btnViewerClose").addEventListener("click", () => closeViewer());
+
+  document.querySelectorAll(".press").forEach(pressFeedback);
+
+  document.addEventListener("click", e => {
+    const which = e.target.closest("[data-close]");
+    if (!which) return;
+    const kind = which.dataset.close;
+    if (kind === "sheet") closeSheet();
+    if (kind === "dialog") closeDialog();
+    if (kind === "confirm") closeConfirm();
+    if (kind === "viewer") closeViewer();
+  });
+
+  document.addEventListener("keydown", e => {
+    if (e.key !== "Escape") return;
+    if (viewerOpen) closeViewer();
+    else if (!confirmWrap.hidden) closeConfirm();
+    else if (!dialogWrap.hidden) closeDialog();
+    else if (sheetOpen) closeSheet();
+    else if (viewManage.classList.contains("is-open")) closeManage();
+  });
+
+  inPlayer.addEventListener("input", () => {
+    if (inPlayer.value.trim()) $("#fieldPlayer").classList.remove("has-error");
+  });
+  inName.addEventListener("input", () => {
+    if (inName.value.trim()) $("#fieldName").classList.remove("has-error");
+  });
+  inPlayer.addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); inName.focus(); }
+  });
+  inName.addEventListener("keydown", e => {
+    if (e.key === "Enter") { e.preventDefault(); submitDialog(); }
+  });
+})();
+</script>
+</body>
+</html>
